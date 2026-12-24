@@ -3,592 +3,448 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مَدار — الإعلان الصوتي #02 (1080p 60fps)</title>
+  <title>مَدار — مركز الإعلانات والهوية البصرية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-dark: #0a110e;
+      --card-bg: #111c18;
+      --card-border: #1e332b;
+      --primary-green: #103728;
+      --gold: #c69c53;
+      --gold-light: #e5c17b;
+      --text-main: #f3f7f5;
+      --text-muted: #8fa69d;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      background: #080d0b;
-      color: #ffffff;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
       font-family: 'IBM Plex Sans Arabic', sans-serif;
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(180deg, #103728 0%, #0a110e 100%);
+      border-bottom: 1px solid var(--card-border);
+      padding: 40px 20px 30px;
+      text-align: center;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: rgba(198, 156, 83, 0.14);
+      color: var(--gold-light);
+      border: 1px solid rgba(198, 156, 83, 0.35);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    header h1 {
+      font-family: 'Cairo', sans-serif;
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 560px;
+      margin: 0 auto 24px;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 9px 20px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--gold);
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #0e1f18;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 36px auto 0;
+      padding: 0 20px;
+    }
+
+    .section-block {
+      margin-bottom: 48px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .count-pill {
+      background: #182923;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(198, 156, 83, 0.5);
+    }
+
+    .card-thumb {
+      height: 170px;
+      background: radial-gradient(circle at center, #164935 0%, #0d241b 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      padding: 20px;
-      gap: 16px;
-    }
-    .canvas-wrap {
-      width: min(92vw, 540px);
-      aspect-ratio: 1 / 1;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px #1f3b30;
-      background: #0e241b;
-    }
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .controls {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    button {
-      font-family: 'IBM Plex Sans Arabic', sans-serif;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 24px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-    button:active { transform: scale(0.97); }
-    .btn-play { background: #183a2d; color: #e2ede8; border: 1px solid #2b634d; }
-    .btn-rec { background: linear-gradient(135deg, #c69c53, #e5c17b); color: #0e1f18; }
-    .status {
-      font-size: 13.5px;
-      color: #8fa69d;
+      position: relative;
+      border-bottom: 1px solid var(--card-border);
+      padding: 16px;
       text-align: center;
     }
+
+    .card-thumb.img-style {
+      background: radial-gradient(circle at center, #1a3c2e 0%, #0a1410 100%);
+    }
+
+    .thumb-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(10, 17, 14, 0.75);
+      border: 1px solid rgba(198, 156, 83, 0.35);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .thumb-visual {
+      font-family: 'Cairo', sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.4);
+    }
+
+    .thumb-sub {
+      font-size: 12px;
+      color: var(--gold-light);
+      margin-top: 4px;
+    }
+
+    .card-body {
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .meta-chip {
+      background: #0d1613;
+      color: #a8bdb4;
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid #1b2e27;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn:hover { opacity: 0.9; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: #0e1f18;
+    }
+
+    .btn-secondary {
+      background: #182923;
+      color: #e2ede8;
+      border: 1px solid #284239;
+    }
+
+    .card.placeholder {
+      border-style: dashed;
+      border-color: #253d34;
+      background: rgba(17, 28, 24, 0.45);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 32px 20px;
+      min-height: 290px;
+    }
+
+    .placeholder-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(198, 156, 83, 0.12);
+      border: 1px solid rgba(198, 156, 83, 0.3);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <div class="canvas-wrap">
-    <canvas id="promoCanvas" width="1080" height="1080"></canvas>
-  </div>
+  <header>
+    <div class="brand-badge">مَدار | MADAR MEDIA HUB</div>
+    <h1>مركز الإعلانات والهوية البصرية</h1>
+    <p>أرشيف متكامل يضم جميع الفيديوهات الإعلانية، الشعارات الرسمية، والبنرات الترويجية لمنصة مَدار</p>
 
-  <div class="controls">
-    <button class="btn-play" onclick="restartPreview()">إعادة المعاينة</button>
-    <button class="btn-rec" id="recBtn" onclick="exportVideo()">تصدير الفيديو (1080p 60fps)</button>
-  </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="filterSections('all', this)">الكل</button>
+      <button class="tab-btn" onclick="filterSections('videos', this)">الفيديوهات الإعلانية</button>
+      <button class="tab-btn" onclick="filterSections('logos', this)">الشعارات والهوية</button>
+      <button class="tab-btn" onclick="filterSections('images', this)">الصور والبنرات</button>
+    </div>
+  </header>
 
-  <div class="status" id="statusText">جاهز — المدة 32 ثانية مصممة للتزامن مع التعليق الصوتي</div>
+  <main class="container">
+
+    <!-- 1. قسم الفيديوهات الإعلانية -->
+    <section class="section-block" data-category="videos">
+      <div class="section-header">
+        <h2 class="section-title">الفيديوهات الإعلانية <span class="count-pill">فيديوهين</span></h2>
+      </div>
+
+      <div class="grid">
+        <!-- الإعلان الأول -->
+        <article class="card">
+          <div class="card-thumb">
+            <span class="thumb-tag">إعلان #01 — منشور</span>
+            <div class="thumb-visual">مَدار</div>
+            <div class="thumb-sub">استعراض الواجهة والخرائط والثيمات</div>
+          </div>
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">الإعلان التشويقي الأول (Teaser)</h3>
+              <p class="card-desc">فيديو استعراضي مدته 50 ثانية يعرض شعار مَدار، الخرائط التفاعلية، المكتبة، وتبديل المظاهر الثلاثة.</p>
+              <div class="card-meta">
+                <span class="meta-chip">4K / 60fps</span>
+                <span class="meta-chip">مربع 1:1</span>
+                <span class="meta-chip">الوضع التفاعلي</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <a href="promo.html" class="btn btn-primary">فتح وتصدير الفيديو</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- الإعلان الثاني -->
+        <article class="card">
+          <div class="card-thumb">
+            <span class="thumb-tag">إعلان #02 — صوتي</span>
+            <div class="thumb-visual">مَدار • صوتي</div>
+            <div class="thumb-sub">موشن جرافيك متزامن مع التعليق الصوتي</div>
+          </div>
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">الإعلان الصوتي (Voiceover Promo)</h3>
+              <p class="card-desc">فيديو موشن جرافيك مصمم ليتزامن مع التعليق الصوتي البشري وشرح السلالات والخرائط وعوالم الكُتّاب.</p>
+              <div class="card-meta">
+                <span class="meta-chip">1080p / 60fps</span>
+                <span class="meta-chip">32 ثانية</span>
+                <span class="meta-chip">تزامن صوتي</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <a href="voice-promo.html" class="btn btn-primary">فتح وتصدير الفيديو</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. قسم الصور والبنرات الترويجية -->
+    <section class="section-block" data-category="images">
+      <div class="section-header">
+        <h2 class="section-title">الصور والبنرات الترويجية <span class="count-pill">بنر ترويجي</span></h2>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="card-thumb img-style">
+            <span class="thumb-tag">بنر العد التنازلي</span>
+            <div class="thumb-visual" style="font-size: 26px; color: #e5c17b;">ما بقى شيء</div>
+            <div class="thumb-sub">على الانطلاق • @nrth7z</div>
+          </div>
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">بنر "ما بقى شيء على الانطلاق"</h3>
+              <p class="card-desc">صورة جرافيكية تفاعلية بدقة 1080×1080 للإعلان عن قرب إطلاق المنصة مع حساب X ورابط الموقع.</p>
+              <div class="card-meta">
+                <span class="meta-chip">1080×1080 PNG</span>
+                <span class="meta-chip">خط عريض</span>
+                <span class="meta-chip">@nrth7z</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <a href="banner-teaser.html" class="btn btn-primary">فتح وحفظ البنر</a>
+            </div>
+          </div>
+        </article>
+
+        <div class="card placeholder">
+          <div class="placeholder-circle">+</div>
+          <h3 class="card-title">إضافة بنر جديد</h3>
+          <p class="card-desc">أي تصميم أو بنر ترويجي إضافي يتم وضعه هنا مباشرة</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. قسم الشعارات والهوية البصرية -->
+    <section class="section-block" data-category="logos">
+      <div class="section-header">
+        <h2 class="section-title">الشعارات والهوية البصرية <span class="count-pill">1 أداة</span></h2>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="card-thumb">
+            <span class="thumb-tag">الشعار الرسمي</span>
+            <div class="thumb-visual" style="color: #e5c17b;">مَدار</div>
+            <div class="thumb-sub">هوية دائرية + مدار ذهبي</div>
+          </div>
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">مولّد شعار مَدار الرسمي (2000×2000)</h3>
+              <p class="card-desc">أداة تتيح معاينة الشعار داخل الإطار الدائري لحساب X وتحميله بدقة 2000px بخلفيات متعددة.</p>
+              <div class="card-meta">
+                <span class="meta-chip">2000×2000 PNG</span>
+                <span class="meta-chip">4 خلفيات</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <a href="logo.html" class="btn btn-primary">فتح وتحميل الشعار</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
 
   <script>
-    const canvas = document.getElementById('promoCanvas');
-    const ctx = canvas.getContext('2d');
-    const statusText = document.getElementById('statusText');
-    const recBtn = document.getElementById('recBtn');
+    function filterSections(category, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
 
-    const W = 1080;
-    const H = 1080;
-    const DURATION = 32.0; // 32 ثانية
-
-    let startTime = performance.now();
-    let isRecording = false;
-
-    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
-    const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-    const prog = (t, s, e) => clamp((t - s) / (e - s), 0, 1);
-
-    function roundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    // خلفية هندسية سينمائية ثابتة مع حركة جزيئات هادئة
-    function drawBackdrop(t) {
-      const bg = ctx.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, 820);
-      bg.addColorStop(0, '#133d2d');
-      bg.addColorStop(1, '#081510');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
-
-      // شبكة إحداثيات خفيفة توحي بالخرائط والتخطيط
-      ctx.strokeStyle = 'rgba(198, 156, 83, 0.05)';
-      ctx.lineWidth = 1;
-      const step = 90;
-      for (let x = 0; x <= W; x += step) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-      }
-      for (let y = 0; y <= H; y += step) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      }
-
-      // موجات صوتية أنيقة أسفل الشاشة تتفاعل مع إيقاع الشرح
-      const barCount = 36;
-      const totalW = 540;
-      const startX = (W - totalW) / 2;
-      const baseY = 1005;
-      for (let i = 0; i < barCount; i++) {
-        const distCenter = Math.abs(i - barCount / 2) / (barCount / 2);
-        const wave = Math.sin(t * 7 + i * 0.55) * Math.cos(t * 3.2 - i * 0.3);
-        const h = (1 - distCenter * 0.65) * (10 + Math.abs(wave) * 24);
-        ctx.fillStyle = `rgba(198, 156, 83, ${0.22 + (1 - distCenter) * 0.35})`;
-        roundRect(ctx, startX + i * 15, baseY - h / 2, 6, h, 3);
-        ctx.fill();
-      }
-    }
-
-    // المشهد 1 (0 - 6.5 ث): المشكلة والافتتاحية - خيوط الشخصيات والعصور
-    function drawScene1(t) {
-      const alpha = t < 5.8 ? easeOutCubic(prog(t, 0, 0.8)) : 1 - easeInOutCubic(prog(t, 5.8, 6.5));
-      if (alpha <= 0) return;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      // عنوان علوي
-      ctx.fillStyle = '#e5c17b';
-      ctx.font = '700 28px "IBM Plex Sans Arabic"';
-      ctx.textAlign = 'center';
-      ctx.fillText('من الفوضى إلى عالم مترابط', W / 2, 165);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 54px "Cairo"';
-      ctx.fillText('ابنِ عالمك بأدق تفاصيله', W / 2, 235);
-
-      // عقد متشابكة تتجمع وتنتظم في مركز واحد (مدار)
-      const settle = easeInOutCubic(prog(t, 1.2, 4.5));
-      const nodes = [
-        { label: 'الشخصيات', sx: 210, sy: 410, ex: 310, ey: 440 },
-        { label: 'العصور', sx: 870, sy: 390, ex: 770, ey: 440 },
-        { label: 'الممالك', sx: 230, sy: 760, ex: 310, ey: 720 },
-        { label: 'المعارك', sx: 850, sy: 780, ex: 770, ey: 720 }
-      ];
-
-      // خطوط الربط الذهبية
-      nodes.forEach(n => {
-        const x = n.sx + (n.ex - n.sx) * settle;
-        const y = n.sy + (n.ey - n.sy) * settle;
-        ctx.strokeStyle = `rgba(198, 156, 83, ${0.25 + settle * 0.55})`;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(W / 2, 580);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-
-        // بطاقة العقدة
-        ctx.fillStyle = '#112920';
-        ctx.strokeStyle = '#c69c53';
-        ctx.lineWidth = 2.5;
-        roundRect(ctx, x - 95, y - 34, 190, 68, 16);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#f5f0e6';
-        ctx.font = '700 26px "IBM Plex Sans Arabic"';
-        ctx.fillText(n.label, x, y + 9);
+      document.querySelectorAll('.section-block').forEach(sec => {
+        if (category === 'all' || sec.dataset.category === category) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
       });
-
-      // نواة مدار في المنتصف
-      const coreScale = 0.85 + settle * 0.15;
-      ctx.save();
-      ctx.translate(W / 2, 580);
-      ctx.scale(coreScale, coreScale);
-
-      ctx.fillStyle = '#103728';
-      ctx.strokeStyle = '#e5c17b';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 105, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 56px "Cairo"';
-      ctx.fillText('مدار', 0, 18);
-      ctx.restore();
-
-      ctx.restore();
     }
-
-    // المشهد 2 (6.3 - 15.0 ث): شجرة السلالات والملوك + الخط الزمني للعصور
-    function drawScene2(t) {
-      const alpha = t < 14.2 ? easeOutCubic(prog(t, 6.3, 7.1)) : 1 - easeInOutCubic(prog(t, 14.2, 15.0));
-      if (alpha <= 0) return;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      ctx.fillStyle = '#e5c17b';
-      ctx.font = '700 26px "IBM Plex Sans Arabic"';
-      ctx.textAlign = 'center';
-      ctx.fillText('توثيق السلالات والتاريخ', W / 2, 130);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 48px "Cairo"';
-      ctx.fillText('شجرة الملوك والخط الزمني', W / 2, 195);
-
-      // بطاقة شجرة السلالات (أعلى)
-      const pTree = easeOutCubic(prog(t, 6.8, 8.2));
-      ctx.save();
-      ctx.translate(0, (1 - pTree) * 40);
-      ctx.fillStyle = 'rgba(16, 42, 32, 0.92)';
-      ctx.strokeStyle = 'rgba(198, 156, 83, 0.45)';
-      ctx.lineWidth = 2;
-      roundRect(ctx, 120, 250, 840, 340, 24);
-      ctx.fill();
-      ctx.stroke();
-
-      // رأس السلالة
-      ctx.fillStyle = '#c69c53';
-      roundRect(ctx, 410, 285, 260, 62, 14);
-      ctx.fill();
-      ctx.fillStyle = '#0c1f17';
-      ctx.font = '800 25px "Cairo"';
-      ctx.fillText('الملك المؤسس أركان', 540, 324);
-
-      // خطوط التفرع
-      const branchProg = easeOutCubic(prog(t, 7.8, 9.2));
-      ctx.strokeStyle = '#c69c53';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(540, 347);
-      ctx.lineTo(540, 347 + 45 * branchProg);
-      ctx.moveTo(540 - 230 * branchProg, 392);
-      ctx.lineTo(540 + 230 * branchProg, 392);
-      ctx.moveTo(310, 392); ctx.lineTo(310, 392 + 38 * branchProg);
-      ctx.moveTo(770, 392); ctx.lineTo(770, 392 + 38 * branchProg);
-      ctx.stroke();
-
-      // الورثة
-      if (branchProg > 0.5) {
-        const heirs = [
-          { name: 'الأمير سيف الدين', role: 'ولي العهد • الشمال', x: 170 },
-          { name: 'الأميرة ليان', role: 'حاكمة الساحل الشرقي', x: 630 }
-        ];
-        heirs.forEach(h => {
-          ctx.fillStyle = '#173d2e';
-          ctx.strokeStyle = '#477a66';
-          ctx.lineWidth = 2;
-          roundRect(ctx, h.x, 430, 280, 115, 16);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '700 23px "IBM Plex Sans Arabic"';
-          ctx.fillText(h.name, h.x + 140, 478);
-
-          ctx.fillStyle = '#c69c53';
-          ctx.font = '500 19px "IBM Plex Sans Arabic"';
-          ctx.fillText(h.role, h.x + 140, 515);
-        });
-      }
-      ctx.restore();
-
-      // الخط الزمني للعصور (أسفل)
-      const pTime = easeOutCubic(prog(t, 9.5, 11.5));
-      ctx.save();
-      ctx.globalAlpha = alpha * pTime;
-      ctx.fillStyle = 'rgba(16, 42, 32, 0.92)';
-      ctx.strokeStyle = 'rgba(198, 156, 83, 0.45)';
-      ctx.lineWidth = 2;
-      roundRect(ctx, 120, 630, 840, 270, 24);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#a7c4b8';
-      ctx.font = '700 22px "IBM Plex Sans Arabic"';
-      ctx.fillText('الخط الزمني للأحداث والعصور', 540, 680);
-
-      // خط أفقي
-      ctx.strokeStyle = '#c69c53';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(190, 765);
-      ctx.lineTo(190 + 700 * pTime, 765);
-      ctx.stroke();
-
-      const eras = [
-        { year: 'سنة 104', title: 'عصر التأسيس', x: 780 },
-        { year: 'سنة 280', title: 'حرب الممالك', x: 540 },
-        { year: 'سنة 412', title: 'العهد الذهبي', x: 300 }
-      ];
-      eras.forEach((e, idx) => {
-        const dotScale = clamp((pTime * 3) - idx * 0.6, 0, 1);
-        if (dotScale <= 0) return;
-        ctx.fillStyle = '#e5c17b';
-        ctx.beginPath();
-        ctx.arc(e.x, 765, 12 * dotScale, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#e5c17b';
-        ctx.font = '700 20px "IBM Plex Sans Arabic"';
-        ctx.fillText(e.year, e.x, 735);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '600 21px "IBM Plex Sans Arabic"';
-        ctx.fillText(e.title, e.x, 815);
-      });
-      ctx.restore();
-
-      ctx.restore();
-    }
-
-    // المشهد 3 (14.8 - 24.0 ث): ربط الفصائل والمعارك بالموقع الحقيقي على الخريطة
-    function drawScene3(t) {
-      const alpha = t < 23.2 ? easeOutCubic(prog(t, 14.8, 15.6)) : 1 - easeInOutCubic(prog(t, 23.2, 24.0));
-      if (alpha <= 0) return;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      ctx.fillStyle = '#e5c17b';
-      ctx.font = '700 26px "IBM Plex Sans Arabic"';
-      ctx.textAlign = 'center';
-      ctx.fillText('تفاعل حي مع الجغرافيا', W / 2, 130);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 46px "Cairo"';
-      ctx.fillText('اربط كل فصيل ومعركة بموقعها', W / 2, 195);
-
-      // لوحة الخريطة التفاعلية
-      ctx.fillStyle = '#0e291f';
-      ctx.strokeStyle = '#c69c53';
-      ctx.lineWidth = 3;
-      roundRect(ctx, 110, 245, 860, 660, 28);
-      ctx.fill();
-      ctx.stroke();
-
-      // تضاريس قارة خيالية مرسومة بأناقة
-      ctx.fillStyle = '#184735';
-      ctx.strokeStyle = 'rgba(229, 193, 123, 0.5)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(240, 380);
-      ctx.bezierCurveTo(360, 300, 680, 310, 810, 410);
-      ctx.bezierCurveTo(890, 520, 820, 740, 670, 810);
-      ctx.bezierCurveTo(490, 850, 280, 790, 220, 640);
-      ctx.bezierCurveTo(180, 520, 190, 440, 240, 380);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // حدود إقليمية منقطة داخل القارة
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-      ctx.setLineDash([10, 10]);
-      ctx.beginPath();
-      ctx.moveTo(310, 560);
-      ctx.quadraticCurveTo(540, 510, 780, 590);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // دبابيس الفصائل والمعارك
-      const pins = [
-        { x: 430, y: 440, title: 'مملكة الشمال', sub: 'القوة العسكرية: 45,000', delay: 15.8 },
-        { x: 670, y: 660, title: 'معركة المضيق', sub: 'نقطة تحول تاريخية', delay: 17.5 }
-      ];
-
-      pins.forEach((p, i) => {
-        const pop = easeOutCubic(prog(t, p.delay, p.delay + 0.7));
-        if (pop <= 0) return;
-
-        // موجة نبض حول الدبوس
-        const pulse = (Math.sin(t * 5 + i) + 1) * 0.5;
-        ctx.fillStyle = `rgba(229, 193, 123, ${0.25 - pulse * 0.15})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 24 + pulse * 16, 0, Math.PI * 2);
-        ctx.fill();
-
-        // الدبوس الذهبي
-        ctx.fillStyle = '#e5c17b';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 14 * pop, 0, Math.PI * 2);
-        ctx.fill();
-
-        // بطاقة معلومات منبثقة بجانب الدبوس
-        const cardW = 290;
-        const cardH = 92;
-        const cx = i === 0 ? p.x + 26 : p.x - cardW - 26;
-        const cy = p.y - 46;
-
-        ctx.save();
-        ctx.globalAlpha = alpha * pop;
-        ctx.fillStyle = 'rgba(10, 22, 17, 0.95)';
-        ctx.strokeStyle = '#c69c53';
-        ctx.lineWidth = 2;
-        roundRect(ctx, cx, cy, cardW, cardH, 14);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 22px "IBM Plex Sans Arabic"';
-        ctx.textAlign = 'right';
-        ctx.fillText(p.title, cx + cardW - 18, cy + 38);
-
-        ctx.fillStyle = '#c69c53';
-        ctx.font = '500 18px "IBM Plex Sans Arabic"';
-        ctx.fillText(p.sub, cx + cardW - 18, cy + 70);
-        ctx.restore();
-      });
-
-      ctx.restore();
-    }
-
-    // المشهد 4 (23.8 - 32.0 ث): الخاتمة القوية "زُر موقعنا الآن!" + @nrth7z
-    function drawScene4(t) {
-      const alpha = easeOutCubic(prog(t, 23.8, 24.7));
-      if (alpha <= 0) return;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      const cx = W / 2;
-      const cy = 410;
-
-      // هالة مدارية ذهبية تدور حول الشعار
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-0.32 + Math.sin(t * 1.5) * 0.05);
-      const goldGrad = ctx.createLinearGradient(-320, -100, 320, 100);
-      goldGrad.addColorStop(0, '#ebd094');
-      goldGrad.addColorStop(1, '#b8893d');
-
-      ctx.strokeStyle = goldGrad;
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 310, 95, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // اسم المنصة
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 135px "Cairo"';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('مدار', cx, cy + 8);
-
-      // العبارة التعريفية
-      const subP = easeOutCubic(prog(t, 24.8, 25.8));
-      ctx.globalAlpha = alpha * subP;
-      ctx.fillStyle = '#d3e6de';
-      ctx.font = '600 34px "IBM Plex Sans Arabic"';
-      ctx.fillText('صُنع لصنّاع العوالم والقصص', cx, 575);
-
-      // زر "زُر موقعنا الآن!" بتصميم لافت ونبضة ضوئية
-      const ctaP = easeOutCubic(prog(t, 26.2, 27.2));
-      const pulseScale = 1 + Math.sin(t * 6) * 0.025 * ctaP;
-
-      ctx.save();
-      ctx.translate(cx, 695);
-      ctx.scale(ctaP * pulseScale, ctaP * pulseScale);
-
-      // توهج خلف الزر
-      ctx.shadowColor = 'rgba(229, 193, 123, 0.45)';
-      ctx.shadowBlur = 35;
-
-      const btnGrad = ctx.createLinearGradient(-240, -45, 240, 45);
-      btnGrad.addColorStop(0, '#c69c53');
-      btnGrad.addColorStop(0.5, '#ebd094');
-      btnGrad.addColorStop(1, '#c69c53');
-
-      ctx.fillStyle = btnGrad;
-      roundRect(ctx, -240, -46, 480, 92, 46);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = '#0b1f17';
-      ctx.font = '900 38px "Cairo"';
-      ctx.fillText('زُر موقعنا الآن!', 0, 4);
-      ctx.restore();
-
-      // شارة حساب تويتر @nrth7z بالاتجاه الصحيح LTR
-      const handleP = easeOutCubic(prog(t, 27.0, 28.0));
-      ctx.save();
-      ctx.globalAlpha = alpha * handleP;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.strokeStyle = 'rgba(229, 193, 123, 0.45)';
-      ctx.lineWidth = 2;
-      roundRect(ctx, cx - 150, 785, 300, 62, 31);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.direction = 'ltr';
-      ctx.fillStyle = '#e5c17b';
-      ctx.font = '700 30px "IBM Plex Sans Arabic", sans-serif';
-      ctx.fillText('@nrth7z', cx, 818);
-      ctx.restore();
-
-      ctx.restore();
-    }
-
-    function renderFrame(t) {
-      drawBackdrop(t);
-      drawScene1(t);
-      drawScene2(t);
-      drawScene3(t);
-      drawScene4(t);
-    }
-
-    function loop(now) {
-      const elapsed = (now - startTime) / 1000;
-      const t = isRecording ? Math.min(elapsed, DURATION) : (elapsed % DURATION);
-      renderFrame(t);
-
-      if (isRecording && elapsed >= DURATION) {
-        return;
-      }
-      requestAnimationFrame(loop);
-    }
-
-    function restartPreview() {
-      if (isRecording) return;
-      startTime = performance.now();
-    }
-
-    function exportVideo() {
-      if (isRecording) return;
-      isRecording = true;
-      recBtn.disabled = true;
-      recBtn.style.opacity = '0.6';
-      statusText.textContent = 'جاري تسجيل وتصدير الفيديو بجودة 1080p 60fps (يرجى الانتظار 32 ثانية)...';
-
-      const stream = canvas.captureStream(60);
-      const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
-        ? 'video/mp4;codecs=avc1'
-        : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
-
-      const recorder = new MediaRecorder(stream, {
-        mimeType,
-        videoBitsPerSecond: 18000000 // 18 Mbps لنقاء النصوص
-      });
-
-      const chunks = [];
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = mimeType.includes('mp4') ? 'Madar-Voice-Promo-02.mp4' : 'Madar-Voice-Promo-02.webm';
-        a.click();
-
-        isRecording = false;
-        recBtn.disabled = false;
-        recBtn.style.opacity = '1';
-        statusText.textContent = 'تم تصدير الفيديو بنجاح! افتحه في VN وأضف التعليق الصوتي.';
-        startTime = performance.now();
-        requestAnimationFrame(loop);
-      };
-
-      startTime = performance.now();
-      recorder.start();
-
-      setTimeout(() => {
-        if (recorder.state === 'recording') recorder.stop();
-      }, DURATION * 1000 + 150);
-    }
-
-    document.fonts.ready.then(() => {
-      startTime = performance.now();
-      requestAnimationFrame(loop);
-    });
   </script>
 </body>
 </html>
