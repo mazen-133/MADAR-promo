@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>شعار مَدار — الهوية الرسمية</title>
+  <title>مَدار — الإعلان الصوتي #02 (1080p 60fps)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@800;900&family=IBM+Plex+Sans+Arabic:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #0c1210;
+      background: #080d0b;
       color: #ffffff;
       font-family: 'IBM Plex Sans Arabic', sans-serif;
       display: flex;
@@ -18,36 +18,25 @@
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      padding: 24px;
-      gap: 20px;
+      padding: 20px;
+      gap: 16px;
     }
-    h1 {
-      font-size: 20px;
-      font-weight: 700;
-      color: #d8ebe3;
-    }
-    .preview-box {
-      width: min(88vw, 430px);
+    .canvas-wrap {
+      width: min(92vw, 540px);
       aspect-ratio: 1 / 1;
-      border-radius: 50%;
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 4px #1f3b30;
-      background: #103728;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px #1f3b30;
+      background: #0e241b;
     }
     canvas {
       width: 100%;
       height: 100%;
       display: block;
     }
-    .controls-group {
+    .controls {
       display: flex;
-      flex-direction: column;
       gap: 12px;
-      align-items: center;
-    }
-    .row {
-      display: flex;
-      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -55,243 +44,550 @@
       font-family: 'IBM Plex Sans Arabic', sans-serif;
       border: none;
       border-radius: 12px;
-      padding: 10px 18px;
-      font-size: 14px;
+      padding: 12px 24px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
+      transition: transform 0.15s ease;
     }
     button:active { transform: scale(0.97); }
-    .btn-green { background: #103728; color: #f5f0e6; border: 1px solid #2b634d; }
-    .btn-white { background: #ffffff; color: #103728; }
-    .btn-beige { background: #f5f0e6; color: #103728; }
-    .btn-trans { background: #1d2b26; color: #cde3db; border: 1px solid #324a41; }
-    .btn-font { background: #182621; color: #e2ede8; border: 1px solid #2d473e; }
-    .btn-font.active { background: #c69c53; color: #10241c; border-color: #c69c53; }
-    .btn-download {
-      background: linear-gradient(135deg, #c69c53, #e5c17b);
-      color: #0e241b;
-      padding: 14px 30px;
-      font-size: 16px;
-      box-shadow: 0 10px 25px rgba(198, 156, 83, 0.25);
-      margin-top: 6px;
-    }
-    .note {
-      font-size: 13px;
-      color: #8ba39a;
+    .btn-play { background: #183a2d; color: #e2ede8; border: 1px solid #2b634d; }
+    .btn-rec { background: linear-gradient(135deg, #c69c53, #e5c17b); color: #0e1f18; }
+    .status {
+      font-size: 13.5px;
+      color: #8fa69d;
       text-align: center;
     }
   </style>
 </head>
 <body>
 
-  <h1>شعار «مَدار» — معاينة دائرية لحساب X</h1>
-
-  <div class="preview-box" id="previewBox">
-    <canvas id="logoCanvas" width="2000" height="2000"></canvas>
+  <div class="canvas-wrap">
+    <canvas id="promoCanvas" width="1080" height="1080"></canvas>
   </div>
 
-  <div class="controls-group">
-    <!-- اختيار نوع الخط -->
-    <div class="row">
-      <button class="btn-font active" id="fontCairo" onclick="setFont('Cairo', this)">خط عصري فخم (نفس الفيديو)</button>
-      <button class="btn-font" id="fontAmiri" onclick="setFont('Amiri', this)">خط أدبي كلاسيكي</button>
-    </div>
-
-    <!-- اختيار الخلفية -->
-    <div class="row">
-      <button class="btn-green" onclick="setTheme('green')">الأخضر الملكي</button>
-      <button class="btn-white" onclick="setTheme('white')">الأبيض النقي</button>
-      <button class="btn-beige" onclick="setTheme('beige')">البيج الدافئ</button>
-      <button class="btn-trans" onclick="setTheme('transparent')">خلفية شفافة (PNG)</button>
-    </div>
-
-    <button class="btn-download" onclick="downloadLogo()">تنزيل الشعار بأعلى جودة (2000×2000 PNG)</button>
+  <div class="controls">
+    <button class="btn-play" onclick="restartPreview()">إعادة المعاينة</button>
+    <button class="btn-rec" id="recBtn" onclick="exportVideo()">تصدير الفيديو (1080p 60fps)</button>
   </div>
 
-  <div class="note">اضغط على أزرار الخط والخلفية لتجربة الشكل الأنسب قبل التحميل</div>
+  <div class="status" id="statusText">جاهز — المدة 32 ثانية مصممة للتزامن مع التعليق الصوتي</div>
 
   <script>
-    const canvas = document.getElementById('logoCanvas');
+    const canvas = document.getElementById('promoCanvas');
     const ctx = canvas.getContext('2d');
-    const previewBox = document.getElementById('previewBox');
-    const W = 2000;
-    const H = 2000;
+    const statusText = document.getElementById('statusText');
+    const recBtn = document.getElementById('recBtn');
 
-    let currentTheme = 'green';
-    let currentFont = 'Cairo';
+    const W = 1080;
+    const H = 1080;
+    const DURATION = 32.0; // 32 ثانية
 
-    const themes = {
-      green: {
-        bg: '#103728',
-        text: '#ffffff',
-        orbitRing: 'rgba(255, 255, 255, 0.14)',
-        innerRing: 'rgba(198, 156, 83, 0.28)',
-        goldStart: '#ebd094',
-        goldEnd: '#b8893d',
-        transparent: false
-      },
-      white: {
-        bg: '#ffffff',
-        text: '#103728',
-        orbitRing: 'rgba(16, 55, 40, 0.12)',
-        innerRing: 'rgba(198, 156, 83, 0.35)',
-        goldStart: '#d4ab63',
-        goldEnd: '#9e7229',
-        transparent: false
-      },
-      beige: {
-        bg: '#f5f0e6',
-        text: '#103728',
-        orbitRing: 'rgba(16, 55, 40, 0.14)',
-        innerRing: 'rgba(198, 156, 83, 0.35)',
-        goldStart: '#cfa357',
-        goldEnd: '#966b24',
-        transparent: false
-      },
-      transparent: {
-        bg: 'transparent',
-        text: '#103728',
-        orbitRing: 'rgba(16, 55, 40, 0.16)',
-        innerRing: 'rgba(198, 156, 83, 0.4)',
-        goldStart: '#d4ab63',
-        goldEnd: '#9e7229',
-        transparent: true
+    let startTime = performance.now();
+    let isRecording = false;
+
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const prog = (t, s, e) => clamp((t - s) / (e - s), 0, 1);
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // خلفية هندسية سينمائية ثابتة مع حركة جزيئات هادئة
+    function drawBackdrop(t) {
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, 820);
+      bg.addColorStop(0, '#133d2d');
+      bg.addColorStop(1, '#081510');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // شبكة إحداثيات خفيفة توحي بالخرائط والتخطيط
+      ctx.strokeStyle = 'rgba(198, 156, 83, 0.05)';
+      ctx.lineWidth = 1;
+      const step = 90;
+      for (let x = 0; x <= W; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
       }
-    };
-
-    function drawLogo() {
-      const th = themes[currentTheme];
-      ctx.clearRect(0, 0, W, H);
-
-      // 1. الخلفية
-      if (!th.transparent) {
-        ctx.fillStyle = th.bg;
-        ctx.fillRect(0, 0, W, H);
-
-        // إضاءة محيطية خفيفة جداً في المنتصف لإعطاء عمق فخم
-        const radGrad = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 950);
-        radGrad.addColorStop(0, currentTheme === 'green' ? 'rgba(255,255,255,0.06)' : 'rgba(16,55,40,0.03)');
-        radGrad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = radGrad;
-        ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y <= H; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
       }
 
-      const cx = W / 2;
-      const cy = H / 2;
+      // موجات صوتية أنيقة أسفل الشاشة تتفاعل مع إيقاع الشرح
+      const barCount = 36;
+      const totalW = 540;
+      const startX = (W - totalW) / 2;
+      const baseY = 1005;
+      for (let i = 0; i < barCount; i++) {
+        const distCenter = Math.abs(i - barCount / 2) / (barCount / 2);
+        const wave = Math.sin(t * 7 + i * 0.55) * Math.cos(t * 3.2 - i * 0.3);
+        const h = (1 - distCenter * 0.65) * (10 + Math.abs(wave) * 24);
+        ctx.fillStyle = `rgba(198, 156, 83, ${0.22 + (1 - distCenter) * 0.35})`;
+        roundRect(ctx, startX + i * 15, baseY - h / 2, 6, h, 3);
+        ctx.fill();
+      }
+    }
 
-      // تدرج ذهبي مصقول
-      const goldGrad = ctx.createLinearGradient(cx - 500, cy - 300, cx + 500, cy + 300);
-      goldGrad.addColorStop(0, th.goldStart);
-      goldGrad.addColorStop(1, th.goldEnd);
+    // المشهد 1 (0 - 6.5 ث): المشكلة والافتتاحية - خيوط الشخصيات والعصور
+    function drawScene1(t) {
+      const alpha = t < 5.8 ? easeOutCubic(prog(t, 0, 0.8)) : 1 - easeInOutCubic(prog(t, 5.8, 6.5));
+      if (alpha <= 0) return;
 
       ctx.save();
-      ctx.translate(cx, cy);
+      ctx.globalAlpha = alpha;
 
-      // 2. الحلقة الدائرية الخارجية (نفس علامة الفيديو محسّنة)
-      ctx.strokeStyle = th.orbitRing;
-      ctx.lineWidth = 14;
+      // عنوان علوي
+      ctx.fillStyle = '#e5c17b';
+      ctx.font = '700 28px "IBM Plex Sans Arabic"';
+      ctx.textAlign = 'center';
+      ctx.fillText('من الفوضى إلى عالم مترابط', W / 2, 165);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 54px "Cairo"';
+      ctx.fillText('ابنِ عالمك بأدق تفاصيله', W / 2, 235);
+
+      // عقد متشابكة تتجمع وتنتظم في مركز واحد (مدار)
+      const settle = easeInOutCubic(prog(t, 1.2, 4.5));
+      const nodes = [
+        { label: 'الشخصيات', sx: 210, sy: 410, ex: 310, ey: 440 },
+        { label: 'العصور', sx: 870, sy: 390, ex: 770, ey: 440 },
+        { label: 'الممالك', sx: 230, sy: 760, ex: 310, ey: 720 },
+        { label: 'المعارك', sx: 850, sy: 780, ex: 770, ey: 720 }
+      ];
+
+      // خطوط الربط الذهبية
+      nodes.forEach(n => {
+        const x = n.sx + (n.ex - n.sx) * settle;
+        const y = n.sy + (n.ey - n.sy) * settle;
+        ctx.strokeStyle = `rgba(198, 156, 83, ${0.25 + settle * 0.55})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(W / 2, 580);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+
+        // بطاقة العقدة
+        ctx.fillStyle = '#112920';
+        ctx.strokeStyle = '#c69c53';
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, x - 95, y - 34, 190, 68, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f5f0e6';
+        ctx.font = '700 26px "IBM Plex Sans Arabic"';
+        ctx.fillText(n.label, x, y + 9);
+      });
+
+      // نواة مدار في المنتصف
+      const coreScale = 0.85 + settle * 0.15;
+      ctx.save();
+      ctx.translate(W / 2, 580);
+      ctx.scale(coreScale, coreScale);
+
+      ctx.fillStyle = '#103728';
+      ctx.strokeStyle = '#e5c17b';
+      ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.arc(0, 0, 560, 0, Math.PI * 2);
+      ctx.arc(0, 0, 105, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
 
-      // حلقة داخلية متقطعة أنيقة
-      ctx.strokeStyle = th.innerRing;
-      ctx.lineWidth = 6;
-      ctx.setLineDash([24, 20]);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 56px "Cairo"';
+      ctx.fillText('مدار', 0, 18);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // المشهد 2 (6.3 - 15.0 ث): شجرة السلالات والملوك + الخط الزمني للعصور
+    function drawScene2(t) {
+      const alpha = t < 14.2 ? easeOutCubic(prog(t, 6.3, 7.1)) : 1 - easeInOutCubic(prog(t, 14.2, 15.0));
+      if (alpha <= 0) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = '#e5c17b';
+      ctx.font = '700 26px "IBM Plex Sans Arabic"';
+      ctx.textAlign = 'center';
+      ctx.fillText('توثيق السلالات والتاريخ', W / 2, 130);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 48px "Cairo"';
+      ctx.fillText('شجرة الملوك والخط الزمني', W / 2, 195);
+
+      // بطاقة شجرة السلالات (أعلى)
+      const pTree = easeOutCubic(prog(t, 6.8, 8.2));
+      ctx.save();
+      ctx.translate(0, (1 - pTree) * 40);
+      ctx.fillStyle = 'rgba(16, 42, 32, 0.92)';
+      ctx.strokeStyle = 'rgba(198, 156, 83, 0.45)';
+      ctx.lineWidth = 2;
+      roundRect(ctx, 120, 250, 840, 340, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      // رأس السلالة
+      ctx.fillStyle = '#c69c53';
+      roundRect(ctx, 410, 285, 260, 62, 14);
+      ctx.fill();
+      ctx.fillStyle = '#0c1f17';
+      ctx.font = '800 25px "Cairo"';
+      ctx.fillText('الملك المؤسس أركان', 540, 324);
+
+      // خطوط التفرع
+      const branchProg = easeOutCubic(prog(t, 7.8, 9.2));
+      ctx.strokeStyle = '#c69c53';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(0, 0, 485, 0, Math.PI * 2);
+      ctx.moveTo(540, 347);
+      ctx.lineTo(540, 347 + 45 * branchProg);
+      ctx.moveTo(540 - 230 * branchProg, 392);
+      ctx.lineTo(540 + 230 * branchProg, 392);
+      ctx.moveTo(310, 392); ctx.lineTo(310, 392 + 38 * branchProg);
+      ctx.moveTo(770, 392); ctx.lineTo(770, 392 + 38 * branchProg);
+      ctx.stroke();
+
+      // الورثة
+      if (branchProg > 0.5) {
+        const heirs = [
+          { name: 'الأمير سيف الدين', role: 'ولي العهد • الشمال', x: 170 },
+          { name: 'الأميرة ليان', role: 'حاكمة الساحل الشرقي', x: 630 }
+        ];
+        heirs.forEach(h => {
+          ctx.fillStyle = '#173d2e';
+          ctx.strokeStyle = '#477a66';
+          ctx.lineWidth = 2;
+          roundRect(ctx, h.x, 430, 280, 115, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 23px "IBM Plex Sans Arabic"';
+          ctx.fillText(h.name, h.x + 140, 478);
+
+          ctx.fillStyle = '#c69c53';
+          ctx.font = '500 19px "IBM Plex Sans Arabic"';
+          ctx.fillText(h.role, h.x + 140, 515);
+        });
+      }
+      ctx.restore();
+
+      // الخط الزمني للعصور (أسفل)
+      const pTime = easeOutCubic(prog(t, 9.5, 11.5));
+      ctx.save();
+      ctx.globalAlpha = alpha * pTime;
+      ctx.fillStyle = 'rgba(16, 42, 32, 0.92)';
+      ctx.strokeStyle = 'rgba(198, 156, 83, 0.45)';
+      ctx.lineWidth = 2;
+      roundRect(ctx, 120, 630, 840, 270, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#a7c4b8';
+      ctx.font = '700 22px "IBM Plex Sans Arabic"';
+      ctx.fillText('الخط الزمني للأحداث والعصور', 540, 680);
+
+      // خط أفقي
+      ctx.strokeStyle = '#c69c53';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(190, 765);
+      ctx.lineTo(190 + 700 * pTime, 765);
+      ctx.stroke();
+
+      const eras = [
+        { year: 'سنة 104', title: 'عصر التأسيس', x: 780 },
+        { year: 'سنة 280', title: 'حرب الممالك', x: 540 },
+        { year: 'سنة 412', title: 'العهد الذهبي', x: 300 }
+      ];
+      eras.forEach((e, idx) => {
+        const dotScale = clamp((pTime * 3) - idx * 0.6, 0, 1);
+        if (dotScale <= 0) return;
+        ctx.fillStyle = '#e5c17b';
+        ctx.beginPath();
+        ctx.arc(e.x, 765, 12 * dotScale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#e5c17b';
+        ctx.font = '700 20px "IBM Plex Sans Arabic"';
+        ctx.fillText(e.year, e.x, 735);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 21px "IBM Plex Sans Arabic"';
+        ctx.fillText(e.title, e.x, 815);
+      });
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // المشهد 3 (14.8 - 24.0 ث): ربط الفصائل والمعارك بالموقع الحقيقي على الخريطة
+    function drawScene3(t) {
+      const alpha = t < 23.2 ? easeOutCubic(prog(t, 14.8, 15.6)) : 1 - easeInOutCubic(prog(t, 23.2, 24.0));
+      if (alpha <= 0) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = '#e5c17b';
+      ctx.font = '700 26px "IBM Plex Sans Arabic"';
+      ctx.textAlign = 'center';
+      ctx.fillText('تفاعل حي مع الجغرافيا', W / 2, 130);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 46px "Cairo"';
+      ctx.fillText('اربط كل فصيل ومعركة بموقعها', W / 2, 195);
+
+      // لوحة الخريطة التفاعلية
+      ctx.fillStyle = '#0e291f';
+      ctx.strokeStyle = '#c69c53';
+      ctx.lineWidth = 3;
+      roundRect(ctx, 110, 245, 860, 660, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      // تضاريس قارة خيالية مرسومة بأناقة
+      ctx.fillStyle = '#184735';
+      ctx.strokeStyle = 'rgba(229, 193, 123, 0.5)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(240, 380);
+      ctx.bezierCurveTo(360, 300, 680, 310, 810, 410);
+      ctx.bezierCurveTo(890, 520, 820, 740, 670, 810);
+      ctx.bezierCurveTo(490, 850, 280, 790, 220, 640);
+      ctx.bezierCurveTo(180, 520, 190, 440, 240, 380);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // حدود إقليمية منقطة داخل القارة
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(310, 560);
+      ctx.quadraticCurveTo(540, 510, 780, 590);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 3. المدار البيضاوي الذهبي المائل (نفس علامة بداية الفيديو)
-      ctx.save();
-      ctx.rotate(-0.36);
+      // دبابيس الفصائل والمعارك
+      const pins = [
+        { x: 430, y: 440, title: 'مملكة الشمال', sub: 'القوة العسكرية: 45,000', delay: 15.8 },
+        { x: 670, y: 660, title: 'معركة المضيق', sub: 'نقطة تحول تاريخية', delay: 17.5 }
+      ];
 
-      // الجزء الخلفي من المدار (خلف النص)
+      pins.forEach((p, i) => {
+        const pop = easeOutCubic(prog(t, p.delay, p.delay + 0.7));
+        if (pop <= 0) return;
+
+        // موجة نبض حول الدبوس
+        const pulse = (Math.sin(t * 5 + i) + 1) * 0.5;
+        ctx.fillStyle = `rgba(229, 193, 123, ${0.25 - pulse * 0.15})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 24 + pulse * 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // الدبوس الذهبي
+        ctx.fillStyle = '#e5c17b';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 14 * pop, 0, Math.PI * 2);
+        ctx.fill();
+
+        // بطاقة معلومات منبثقة بجانب الدبوس
+        const cardW = 290;
+        const cardH = 92;
+        const cx = i === 0 ? p.x + 26 : p.x - cardW - 26;
+        const cy = p.y - 46;
+
+        ctx.save();
+        ctx.globalAlpha = alpha * pop;
+        ctx.fillStyle = 'rgba(10, 22, 17, 0.95)';
+        ctx.strokeStyle = '#c69c53';
+        ctx.lineWidth = 2;
+        roundRect(ctx, cx, cy, cardW, cardH, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 22px "IBM Plex Sans Arabic"';
+        ctx.textAlign = 'right';
+        ctx.fillText(p.title, cx + cardW - 18, cy + 38);
+
+        ctx.fillStyle = '#c69c53';
+        ctx.font = '500 18px "IBM Plex Sans Arabic"';
+        ctx.fillText(p.sub, cx + cardW - 18, cy + 70);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // المشهد 4 (23.8 - 32.0 ث): الخاتمة القوية "زُر موقعنا الآن!" + @nrth7z
+    function drawScene4(t) {
+      const alpha = easeOutCubic(prog(t, 23.8, 24.7));
+      if (alpha <= 0) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      const cx = W / 2;
+      const cy = 410;
+
+      // هالة مدارية ذهبية تدور حول الشعار
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.32 + Math.sin(t * 1.5) * 0.05);
+      const goldGrad = ctx.createLinearGradient(-320, -100, 320, 100);
+      goldGrad.addColorStop(0, '#ebd094');
+      goldGrad.addColorStop(1, '#b8893d');
+
       ctx.strokeStyle = goldGrad;
-      ctx.lineWidth = 22;
-      ctx.lineCap = 'round';
+      ctx.lineWidth = 10;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 660, 215, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.ellipse(0, 0, 310, 95, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      // 4. كلمة "مَدار" بالخط الحقيقي المصقول (بدون أي رسم يدوي)
-      ctx.fillStyle = th.text;
+      // اسم المنصة
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 135px "Cairo"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.fillText('مدار', cx, cy + 8);
 
-      if (currentFont === 'Cairo') {
-        ctx.font = '900 370px "Cairo", sans-serif';
-      } else {
-        ctx.font = '700 410px "Amiri", serif';
-      }
+      // العبارة التعريفية
+      const subP = easeOutCubic(prog(t, 24.8, 25.8));
+      ctx.globalAlpha = alpha * subP;
+      ctx.fillStyle = '#d3e6de';
+      ctx.font = '600 34px "IBM Plex Sans Arabic"';
+      ctx.fillText('صُنع لصنّاع العوالم والقصص', cx, 575);
 
-      // ظل خفيف للنص لإبرازه فوق المدار
-      ctx.shadowColor = currentTheme === 'green' ? 'rgba(0, 0, 0, 0.35)' : 'rgba(16, 55, 40, 0.12)';
-      ctx.shadowBlur = 30;
-      ctx.shadowOffsetY = 12;
+      // زر "زُر موقعنا الآن!" بتصميم لافت ونبضة ضوئية
+      const ctaP = easeOutCubic(prog(t, 26.2, 27.2));
+      const pulseScale = 1 + Math.sin(t * 6) * 0.025 * ctaP;
 
-      ctx.fillText('مَدار', 0, currentFont === 'Cairo' ? 18 : 10);
-      ctx.shadowColor = 'transparent';
-
-      // 5. الجزء الأمامي من المدار الذهبي + الكوكب المتوهج
       ctx.save();
-      ctx.rotate(-0.36);
-      ctx.strokeStyle = goldGrad;
-      ctx.lineWidth = 24;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 660, 215, 0, Math.PI * 0.08, Math.PI * 0.92);
+      ctx.translate(cx, 695);
+      ctx.scale(ctaP * pulseScale, ctaP * pulseScale);
+
+      // توهج خلف الزر
+      ctx.shadowColor = 'rgba(229, 193, 123, 0.45)';
+      ctx.shadowBlur = 35;
+
+      const btnGrad = ctx.createLinearGradient(-240, -45, 240, 45);
+      btnGrad.addColorStop(0, '#c69c53');
+      btnGrad.addColorStop(0.5, '#ebd094');
+      btnGrad.addColorStop(1, '#c69c53');
+
+      ctx.fillStyle = btnGrad;
+      roundRect(ctx, -240, -46, 480, 92, 46);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#0b1f17';
+      ctx.font = '900 38px "Cairo"';
+      ctx.fillText('زُر موقعنا الآن!', 0, 4);
+      ctx.restore();
+
+      // شارة حساب تويتر @nrth7z بالاتجاه الصحيح LTR
+      const handleP = easeOutCubic(prog(t, 27.0, 28.0));
+      ctx.save();
+      ctx.globalAlpha = alpha * handleP;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = 'rgba(229, 193, 123, 0.45)';
+      ctx.lineWidth = 2;
+      roundRect(ctx, cx - 150, 785, 300, 62, 31);
+      ctx.fill();
       ctx.stroke();
 
-      // كوكب/نقطة المدار الذهبية في الزاوية العلوية اليمنى
-      const planetAngle = -0.32;
-      const px = Math.cos(planetAngle) * 660;
-      const py = Math.sin(planetAngle) * 215;
-
-      // هالة حول الكوكب
-      ctx.fillStyle = th.bg === 'transparent' ? 'rgba(198,156,83,0.25)' : th.bg;
-      ctx.beginPath();
-      ctx.arc(px, py, 46, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = goldGrad;
-      ctx.beginPath();
-      ctx.arc(px, py, 30, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.direction = 'ltr';
+      ctx.fillStyle = '#e5c17b';
+      ctx.font = '700 30px "IBM Plex Sans Arabic", sans-serif';
+      ctx.fillText('@nrth7z', cx, 818);
       ctx.restore();
 
       ctx.restore();
     }
 
-    function setTheme(themeKey) {
-      currentTheme = themeKey;
-      if (themeKey === 'transparent') {
-        previewBox.style.background = 'repeating-conic-gradient(#1e2925 0% 25%, #141c19 0% 50%) 50% / 24px 24px';
-      } else {
-        previewBox.style.background = themes[themeKey].bg;
+    function renderFrame(t) {
+      drawBackdrop(t);
+      drawScene1(t);
+      drawScene2(t);
+      drawScene3(t);
+      drawScene4(t);
+    }
+
+    function loop(now) {
+      const elapsed = (now - startTime) / 1000;
+      const t = isRecording ? Math.min(elapsed, DURATION) : (elapsed % DURATION);
+      renderFrame(t);
+
+      if (isRecording && elapsed >= DURATION) {
+        return;
       }
-      drawLogo();
+      requestAnimationFrame(loop);
     }
 
-    function setFont(fontName, btn) {
-      currentFont = fontName;
-      document.querySelectorAll('.btn-font').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      drawLogo();
+    function restartPreview() {
+      if (isRecording) return;
+      startTime = performance.now();
     }
 
-    function downloadLogo() {
-      const link = document.createElement('a');
-      link.download = `Madar-Logo-${currentTheme}-${currentFont}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+    function exportVideo() {
+      if (isRecording) return;
+      isRecording = true;
+      recBtn.disabled = true;
+      recBtn.style.opacity = '0.6';
+      statusText.textContent = 'جاري تسجيل وتصدير الفيديو بجودة 1080p 60fps (يرجى الانتظار 32 ثانية)...';
+
+      const stream = canvas.captureStream(60);
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
+        ? 'video/mp4;codecs=avc1'
+        : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+
+      const recorder = new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: 18000000 // 18 Mbps لنقاء النصوص
+      });
+
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = mimeType.includes('mp4') ? 'Madar-Voice-Promo-02.mp4' : 'Madar-Voice-Promo-02.webm';
+        a.click();
+
+        isRecording = false;
+        recBtn.disabled = false;
+        recBtn.style.opacity = '1';
+        statusText.textContent = 'تم تصدير الفيديو بنجاح! افتحه في VN وأضف التعليق الصوتي.';
+        startTime = performance.now();
+        requestAnimationFrame(loop);
+      };
+
+      startTime = performance.now();
+      recorder.start();
+
+      setTimeout(() => {
+        if (recorder.state === 'recording') recorder.stop();
+      }, DURATION * 1000 + 150);
     }
 
     document.fonts.ready.then(() => {
-      drawLogo();
+      startTime = performance.now();
+      requestAnimationFrame(loop);
     });
   </script>
 </body>
