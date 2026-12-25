@@ -71,7 +71,7 @@
 <body>
 
   <div class="canvas-wrap">
-    <canvas id="madarCanvas" width="1080" height="1080"></canvas>
+    <canvas id="madarCanvas" width="960" height="960"></canvas>
   </div>
 
   <div class="controls">
@@ -79,18 +79,21 @@
     <button class="btn-rec" id="recBtn" onclick="instantExport()">تصدير الفيديو فوراً (بضغطة زر)</button>
   </div>
 
-  <div class="status" id="statusText">جاهز — اضغط على التصدير الفوري لتحميل الفيديو في ثوانٍ معدودة</div>
+  <div class="status" id="statusText">جاهز — تم إصلاح الذاكرة للتصدير السريع على الآيفون</div>
 
   <script>
     const canvas = document.getElementById('madarCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     const statusText = document.getElementById('statusText');
     const recBtn = document.getElementById('recBtn');
 
+    // أبعاد التصميم المنطقية 1080×1080 مع تصيير 960×960 لحماية ذاكرة iOS
     const W = 1080;
     const H = 1080;
+    const RENDER_SIZE = 960;
+    const SCALE = RENDER_SIZE / W;
     const DURATION = 32.0;
-    const FPS = 60;
+    const FPS = 30;
 
     let startTime = performance.now();
     let isExporting = false;
@@ -125,7 +128,6 @@
       ctx.restore();
     }
 
-    // الخلفية الأساسية وشريط الموجة الصوتية السفلي المطابق للفيديو
     function drawBaseBackground(t) {
       const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 820);
       bg.addColorStop(0, '#12382a');
@@ -134,7 +136,6 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // شبكة هندسية خفيفة جداً
       ctx.strokeStyle = 'rgba(201, 160, 80, 0.04)';
       ctx.lineWidth = 1.5;
       for (let i = 0; i <= W; i += 108) {
@@ -142,7 +143,6 @@
         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
       }
 
-      // الموجة الصوتية السفلية (Equalizer)
       const bars = 45;
       const totalW = 540;
       const startX = (W - totalW) / 2;
@@ -160,9 +160,6 @@
       }
     }
 
-    // =========================================================================
-    // المشهد 1 (0 - 6 ث): من الفوضى إلى عالم مترابط - ابنِ عالمك بأدق تفاصيله
-    // =========================================================================
     function drawScene1(t) {
       if (t >= 6.0) return;
       const fadeOut = 1 - prog(t, 5.5, 6.0);
@@ -188,7 +185,6 @@
         { label: 'الممالك', x: 225, y: 740, lx: 320, ly: 700 }
       ];
 
-      // خطوط الربط
       const lineP = easeOutCubic(prog(t, 0.2, 0.9));
       ctx.strokeStyle = 'rgba(212, 175, 95, 0.45)';
       ctx.lineWidth = 2.5;
@@ -199,7 +195,6 @@
         ctx.stroke();
       });
 
-      // الدائرة المركزية: مدار
       ctx.fillStyle = '#0d2b20';
       ctx.strokeStyle = '#d4af5f';
       ctx.lineWidth = 5;
@@ -212,7 +207,6 @@
       ctx.font = '900 54px "Cairo"';
       ctx.fillText('مدار', cx, cy + 16);
 
-      // البطاقات الأربع
       nodes.forEach((n, idx) => {
         const p = easeOutBack(prog(t, 0.3 + idx * 0.12, 0.9 + idx * 0.12));
         ctx.save();
@@ -235,9 +229,6 @@
       ctx.restore();
     }
 
-    // =========================================================================
-    // المشهد 2 (6 - 15 ث): توثيق السلالات والتاريخ - شجرة الملوك والخط الزمني
-    // =========================================================================
     function drawScene2(t) {
       if (t < 6.0 || t >= 15.0) return;
       const enter = easeOutCubic(prog(t, 6.0, 6.5));
@@ -255,7 +246,6 @@
       ctx.font = '900 54px "Cairo"';
       ctx.fillText('شجرة الملوك والخط الزمني', W / 2, 195);
 
-      // الإطار العلوي: شجرة الملوك
       ctx.fillStyle = 'rgba(13, 38, 29, 0.65)';
       ctx.strokeStyle = 'rgba(184, 146, 70, 0.5)';
       ctx.lineWidth = 2.5;
@@ -263,7 +253,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // الملك المؤسس أركان
       ctx.fillStyle = '#c59b48';
       roundRect(ctx, W / 2 - 155, 290, 310, 62, 14);
       ctx.fill();
@@ -272,7 +261,6 @@
       ctx.font = '900 26px "Cairo"';
       ctx.fillText('الملك المؤسس أركان', W / 2, 330);
 
-      // ظهور الفروع من الثانية 7.6
       const branchP = easeOutCubic(prog(t, 7.6, 8.3));
       if (branchP > 0) {
         ctx.save();
@@ -291,7 +279,6 @@
         ctx.lineTo(765, 430);
         ctx.stroke();
 
-        // الأمير سيف الدين (يسار)
         ctx.fillStyle = '#113025';
         ctx.strokeStyle = 'rgba(197, 155, 72, 0.6)';
         ctx.lineWidth = 2;
@@ -306,7 +293,6 @@
         ctx.font = '600 20px "IBM Plex Sans Arabic"';
         ctx.fillText('ولي العهد • الشمال', 315, 534);
 
-        // الأميرة ليان (يمين)
         ctx.fillStyle = '#113025';
         roundRect(ctx, 580, 430, 370, 145, 18);
         ctx.fill();
@@ -322,7 +308,6 @@
         ctx.restore();
       }
 
-      // الإطار السفلي: الخط الزمني للأحداث والعصور (يظهر من الثانية 9.6)
       const timeP = easeOutCubic(prog(t, 9.6, 10.3));
       if (timeP > 0) {
         ctx.save();
@@ -373,9 +358,6 @@
       ctx.restore();
     }
 
-    // =========================================================================
-    // المشهد 3 (15 - 24 ث): تفاعل حي مع الجغرافيا - اربط كل فصيل ومعركة بموقعها
-    // =========================================================================
     function drawScene3(t) {
       if (t < 15.0 || t >= 24.0) return;
       const enter = easeOutCubic(prog(t, 15.0, 15.5));
@@ -393,7 +375,6 @@
       ctx.font = '900 54px "Cairo"';
       ctx.fillText('اربط كل فصيل ومعركة بموقعها', W / 2, 195);
 
-      // إطار الخريطة
       ctx.fillStyle = 'rgba(11, 33, 25, 0.7)';
       ctx.strokeStyle = 'rgba(184, 146, 70, 0.55)';
       ctx.lineWidth = 2.5;
@@ -401,7 +382,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // شكل القارة
       ctx.fillStyle = '#154735';
       ctx.strokeStyle = '#b89246';
       ctx.lineWidth = 3;
@@ -413,7 +393,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // خط المسار المتقطع في المنتصف
       ctx.setLineDash([10, 10]);
       ctx.strokeStyle = 'rgba(212, 175, 95, 0.55)';
       ctx.lineWidth = 3;
@@ -423,7 +402,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // النقطة والبطاقة الأولى: مملكة الشمال (تظهر من 15.8 ث)
       const p1 = easeOutBack(prog(t, 15.8, 16.4));
       if (p1 > 0) {
         ctx.save();
@@ -451,7 +429,6 @@
         ctx.restore();
       }
 
-      // النقطة والبطاقة الثانية: معركة المضيق (تظهر من 17.8 ث)
       const p2 = easeOutBack(prog(t, 17.8, 18.4));
       if (p2 > 0) {
         ctx.save();
@@ -482,9 +459,6 @@
       ctx.restore();
     }
 
-    // =========================================================================
-    // المشهد 4 (24 - 32 ث): الخاتمة المعدلة (مدار + قريباً الفخمة + منصة X @nrth7z)
-    // =========================================================================
     function drawScene4(t) {
       if (t < 24.0) return;
       const enter = easeOutCubic(prog(t, 24.0, 24.6));
@@ -494,7 +468,6 @@
 
       const cx = W / 2;
 
-      // الشعار المداري بنفس أسلوب الفيديو
       ctx.save();
       ctx.translate(cx, 355);
       ctx.rotate(-0.22);
@@ -510,7 +483,6 @@
       ctx.font = '900 112px "Cairo"';
       ctx.fillText('مدار', cx, 392);
 
-      // النص الفرعي (يظهر من 24.8 ث)
       const subP = easeOutCubic(prog(t, 24.8, 25.4));
       ctx.save();
       ctx.globalAlpha = subP;
@@ -519,7 +491,6 @@
       ctx.fillText('صُنع لصنّاع العوالم والقصص', cx, 505);
       ctx.restore();
 
-      // شارة "قريباً" الملكية الفخمة (تظهر من 25.6 ث بتوهج ذهبي وإطار مزدوج)
       const soonP = easeOutBack(prog(t, 25.6, 26.4));
       if (soonP > 0) {
         ctx.save();
@@ -527,17 +498,14 @@
         ctx.translate(cx, 625);
         ctx.scale(soonP * pulse, soonP * pulse);
 
-        // توهج خلفي فاخر
         ctx.shadowColor = 'rgba(235, 208, 148, 0.55)';
-        ctx.shadowBlur = 40;
+        ctx.shadowBlur = 35;
 
-        // الإطار الخارجي الذهبي الرفيع
         ctx.strokeStyle = 'rgba(235, 208, 148, 0.65)';
         ctx.lineWidth = 2;
         roundRect(ctx, -205, -52, 410, 104, 52);
         ctx.stroke();
 
-        // جسم الزر الذهبي المعدني الفاخر
         const goldGrad = ctx.createLinearGradient(-192, -42, 192, 42);
         goldGrad.addColorStop(0, '#9e742d');
         goldGrad.addColorStop(0.28, '#ebd094');
@@ -550,13 +518,11 @@
         ctx.fill();
         ctx.shadowBlur = 0;
 
-        // خط داخلي أنيق
         ctx.strokeStyle = 'rgba(11, 28, 21, 0.25)';
         ctx.lineWidth = 1.5;
         roundRect(ctx, -184, -35, 368, 70, 35);
         ctx.stroke();
 
-        // كلمة "قريباً"
         ctx.fillStyle = '#091b14';
         ctx.font = '900 40px "Cairo"';
         ctx.fillText('قريباً', 0, 14);
@@ -564,7 +530,6 @@
         ctx.restore();
       }
 
-      // العبارة السفلية + أيقونة تويتر X + @nrth7z (تظهر من 26.6 ث)
       const socialP = easeOutCubic(prog(t, 26.6, 27.3));
       if (socialP > 0) {
         ctx.save();
@@ -574,7 +539,6 @@
         ctx.font = '600 26px "IBM Plex Sans Arabic"';
         ctx.fillText('اطّلع على آخر الأخبار في منصة', cx, 755);
 
-        // كبسولة تويتر X واسم الحساب
         const pillW = 310;
         const pillH = 62;
         const pillY = 785;
@@ -601,11 +565,14 @@
     }
 
     function renderFrame(t) {
+      ctx.save();
+      ctx.scale(SCALE, SCALE);
       drawBaseBackground(t);
       drawScene1(t);
       drawScene2(t);
       drawScene3(t);
       drawScene4(t);
+      ctx.restore();
     }
 
     function loop(now) {
@@ -621,7 +588,6 @@
       startTime = performance.now();
     }
 
-    // تصدير فوري بدون انتظار الوقت الفعلي (Offline Fast Rendering)
     async function instantExport() {
       if (isExporting) return;
       isExporting = true;
@@ -630,10 +596,10 @@
 
       try {
         if (typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined') {
-          const totalFrames = DURATION * FPS;
+          const totalFrames = Math.round(DURATION * FPS);
           const muxer = new Mp4Muxer.Muxer({
             target: new Mp4Muxer.ArrayBufferTarget(),
-            video: { codec: 'avc', width: W, height: H },
+            video: { codec: 'avc', width: RENDER_SIZE, height: RENDER_SIZE },
             fastStart: 'in-memory'
           });
 
@@ -643,14 +609,19 @@
           });
 
           encoder.configure({
-            codec: 'avc1.640028',
-            width: W,
-            height: H,
-            bitrate: 14_000_000,
+            codec: 'avc1.42001f',
+            width: RENDER_SIZE,
+            height: RENDER_SIZE,
+            bitrate: 8_000_000,
             framerate: FPS
           });
 
           for (let f = 0; f < totalFrames; f++) {
+            // تفريغ الذاكرة المؤقتة قبل إرسال إطار جديد لمنع انهيار سفاري على الآيفون
+            while (encoder.encodeQueueSize > 4) {
+              await new Promise(r => setTimeout(r, 5));
+            }
+
             const t = f / FPS;
             renderFrame(t);
 
@@ -658,17 +629,18 @@
               timestamp: Math.round((f * 1_000_000) / FPS),
               duration: Math.round(1_000_000 / FPS)
             });
-            encoder.encode(frame, { keyFrame: f % 60 === 0 });
+            encoder.encode(frame, { keyFrame: f % 30 === 0 });
             frame.close();
 
-            if (f % 60 === 0) {
+            if (f % 15 === 0) {
               const pct = Math.round((f / totalFrames) * 100);
-              statusText.textContent = `جاري التصدير السريع... ${pct}%`;
+              statusText.textContent = `جاري التصدير الآمن... ${pct}%`;
               await new Promise(r => setTimeout(r, 0));
             }
           }
 
           await encoder.flush();
+          encoder.close();
           muxer.finalize();
 
           const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
@@ -676,9 +648,11 @@
           const a = document.createElement('a');
           a.href = url;
           a.download = 'Madar-Promo-Soon.mp4';
+          document.body.appendChild(a);
           a.click();
+          document.body.removeChild(a);
 
-          statusText.textContent = 'تم تصدير الفيديو بنجاح في ثوانٍ!';
+          statusText.textContent = 'تم تصدير الفيديو بنجاح 100%!';
           isExporting = false;
           recBtn.disabled = false;
           recBtn.style.opacity = '1';
@@ -690,10 +664,9 @@
         console.warn('Fallback to MediaRecorder:', err);
       }
 
-      // بديل تلقائي للمتصفحات القديمة
       statusText.textContent = 'جاري حفظ الفيديو...';
       const stream = canvas.captureStream(FPS);
-      const recorder = new MediaRecorder(stream, { videoBitsPerSecond: 14000000 });
+      const recorder = new MediaRecorder(stream, { videoBitsPerSecond: 8_000_000 });
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
