@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مَدار — الإعلان السينمائي الجديد (45 ثانية)</title>
+  <title>مَدار — الإعلان الملحمي السريع (30 ثانية)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #050907;
+      background: #040806;
       color: #ffffff;
       font-family: 'IBM Plex Sans Arabic', sans-serif;
       display: flex;
@@ -24,10 +24,10 @@
     .canvas-wrap {
       width: min(92vw, 540px);
       aspect-ratio: 1 / 1;
-      border-radius: 24px;
+      border-radius: 22px;
       overflow: hidden;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(229, 193, 123, 0.35);
-      background: #081510;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(235, 208, 148, 0.4);
+      background: #08140f;
     }
     canvas {
       width: 100%;
@@ -49,9 +49,9 @@
       font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.12s ease;
     }
-    button:active { transform: scale(0.97); }
+    button:active { transform: scale(0.95); }
     .btn-back { background: #10241c; color: #a8bdb4; border: 1px solid #234738; }
     .btn-play { background: #16362a; color: #e2ede8; border: 1px solid #2b634d; }
     .btn-rec { background: linear-gradient(135deg, #c69c53, #ebd094); color: #0a1812; }
@@ -65,42 +65,47 @@
 <body>
 
   <div class="canvas-wrap">
-    <canvas id="cinemaCanvas" width="1080" height="1080"></canvas>
+    <canvas id="epicCanvas" width="1080" height="1080"></canvas>
   </div>
 
   <div class="controls">
     <a href="index.html" class="btn-back">المركز</a>
     <button class="btn-play" onclick="restartPreview()">إعادة المعاينة</button>
-    <button class="btn-rec" id="recBtn" onclick="exportVideo()">تصدير الإعلان السينمائي الجديد (45 ثانية)</button>
+    <button class="btn-rec" id="recBtn" onclick="exportVideo()">تصدير الإعلان الملحمي (30 ثانية)</button>
   </div>
 
-  <div class="status" id="statusText">نسخة سينمائية جديدة كلياً — مع شعار مَدار الرسمي وحسابي X وتيك توك</div>
+  <div class="status" id="statusText">إيقاع سريع 30 ثانية — سيوف متعاركة، انتقالات خاطفة، وشعار مَدار الرسمي</div>
 
   <script>
-    const canvas = document.getElementById('cinemaCanvas');
+    const canvas = document.getElementById('epicCanvas');
     const ctx = canvas.getContext('2d');
     const statusText = document.getElementById('statusText');
     const recBtn = document.getElementById('recBtn');
 
     const W = 1080;
     const H = 1080;
-    const DURATION = 45.0;
+    const DURATION = 30.0;
 
     let startTime = performance.now();
     let isRecording = false;
 
-    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
-    const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutExpo = t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    const easeOutBack = t => {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
     const prog = (t, s, e) => clamp((t - s) / (e - s), 0, 1);
 
-    // جزيئات ضوئية ذهبية متحركة في الخلفية
-    const particles = Array.from({ length: 45 }, (_, i) => ({
-      x: (i * 197) % W,
-      y: (i * 313) % H,
-      r: 1.5 + (i % 3),
-      speedY: 12 + (i % 20),
-      phase: i * 0.7
+    // شرارات نار وذهب في الخلفية
+    const embers = Array.from({ length: 65 }, (_, i) => ({
+      x: (i * 173) % W,
+      y: (i * 293) % H,
+      vx: ((i % 5) - 2) * 35,
+      vy: -(90 + (i % 6) * 35),
+      size: 2 + (i % 3) * 1.5,
+      phase: i * 0.4
     }));
 
     function roundRect(ctx, x, y, w, h, r) {
@@ -114,18 +119,18 @@
     }
 
     // علامة مَدار الرسمية المعتمدة
-    function drawOfficialMadarMark(ctx, cx, cy, scale = 1, variant = 'dark') {
+    function drawOfficialMadarMark(ctx, cx, cy, scale = 1) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
 
-      ctx.strokeStyle = variant === 'light' ? 'rgba(16, 55, 40, 0.14)' : 'rgba(229, 193, 123, 0.18)';
+      ctx.strokeStyle = 'rgba(229, 193, 123, 0.20)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(0, 0, 155, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = variant === 'light' ? 'rgba(198, 156, 83, 0.30)' : 'rgba(229, 193, 123, 0.28)';
+      ctx.strokeStyle = 'rgba(229, 193, 123, 0.30)';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.arc(0, 0, 122, 0, Math.PI * 2);
@@ -165,7 +170,7 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = '700 108px "Amiri", serif';
-      ctx.fillStyle = variant === 'light' ? '#103728' : '#f7f3e8';
+      ctx.fillStyle = '#f7f3e8';
       ctx.fillText('مَدار', 0, 10);
 
       ctx.restore();
@@ -193,492 +198,458 @@
       ctx.restore();
     }
 
-    // خلفية سينمائية فلكية متحركة بالكامل
-    function drawCinemaBackdrop(t) {
-      const grad = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 820);
-      grad.addColorStop(0, '#133d2d');
-      grad.addColorStop(0.55, '#091c15');
-      grad.addColorStop(1, '#040a07');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
+    // رسم سيف أسطوري مفصل
+    function drawSword(ctx, x, y, angle, scale = 1, glowColor = '#ebd094') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
 
-      // أسطرلاب فلكي عملاق يدور ببطء في الخلفية
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 25;
+
+      // النصل الفولاذي الذهبي
+      const bladeGrad = ctx.createLinearGradient(-18, -260, 18, 40);
+      bladeGrad.addColorStop(0, '#ffffff');
+      bladeGrad.addColorStop(0.5, '#ebd094');
+      bladeGrad.addColorStop(1, '#9e742d');
+
+      ctx.fillStyle = bladeGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -280); // رأس السيف
+      ctx.lineTo(18, -220);
+      ctx.lineTo(14, 40);
+      ctx.lineTo(-14, 40);
+      ctx.lineTo(-18, -220);
+      ctx.closePath();
+      ctx.fill();
+
+      // خط المنتصف اللامع في النصل
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -260);
+      ctx.lineTo(0, 35);
+      ctx.stroke();
+
+      // واقي اليد (Crossguard)
+      ctx.fillStyle = '#c69c53';
+      roundRect(ctx, -65, 36, 130, 18, 9);
+      ctx.fill();
+
+      // المقبض
+      ctx.fillStyle = '#15382a';
+      roundRect(ctx, -10, 54, 20, 65, 6);
+      ctx.fill();
+
+      // جوهرة نهاية المقبض (Pommel)
+      ctx.fillStyle = '#ebd094';
+      ctx.beginPath();
+      ctx.arc(0, 128, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // عنوان الميزة السفلي الموحد بحركة انزلاق سريعة
+    function drawFeatureBanner(ctx, title, subtitle, p, dir = 'up') {
+      ctx.save();
+      const offsetX = dir === 'left' ? (1 - p) * -300 : (dir === 'right' ? (1 - p) * 300 : 0);
+      const offsetY = dir === 'up' ? (1 - p) * 140 : (dir === 'down' ? (1 - p) * -140 : 0);
+      ctx.translate(W / 2 + offsetX, 825 + offsetY);
+      ctx.globalAlpha = p;
+
+      // شريط خلفية داكن بحواف ذهبية حادة
+      ctx.fillStyle = 'rgba(8, 22, 16, 0.92)';
+      ctx.strokeStyle = '#e5c17b';
+      ctx.lineWidth = 3;
+      roundRect(ctx, -430, -70, 860, 150, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 44px "Cairo"';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 0, -8);
+
+      ctx.fillStyle = '#e5c17b';
+      ctx.font = '700 25px "IBM Plex Sans Arabic"';
+      ctx.fillText(subtitle, 0, 45);
+
+      ctx.restore();
+    }
+
+    // تطبيق اهتزاز الكاميرا (Camera Shake) عند الاصطدامات
+    function applyCameraShake(t, hitTimes) {
+      let sx = 0, sy = 0;
+      hitTimes.forEach(ht => {
+        const dt = t - ht;
+        if (dt >= 0 && dt < 0.35) {
+          const mag = (1 - dt / 0.35) * 22;
+          sx += Math.sin(dt * 95) * mag;
+          sy += Math.cos(dt * 110) * mag;
+        }
+      });
+      ctx.translate(sx, sy);
+    }
+
+    function drawEpicBackground(t) {
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, 820);
+      bg.addColorStop(0, '#164533');
+      bg.addColorStop(0.6, '#091b14');
+      bg.addColorStop(1, '#030806');
+      ctx.fillStyle = bg;
+      ctx.fillRect(-40, -40, W + 80, H + 80);
+
+      // أشعة ملحمية دوارة خفيفة في الخلفية
       ctx.save();
       ctx.translate(W / 2, H / 2);
-      ctx.rotate(t * 0.04);
-      ctx.strokeStyle = 'rgba(229, 193, 123, 0.07)';
-      ctx.lineWidth = 2;
-      [260, 380, 490].forEach(r => {
+      ctx.rotate(t * 0.15);
+      for (let i = 0; i < 16; i++) {
+        ctx.rotate(Math.PI / 8);
+        ctx.fillStyle = 'rgba(229, 193, 123, 0.025)';
         ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.stroke();
-      });
-      for (let a = 0; a < 12; a++) {
-        const ang = (a * Math.PI) / 6;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(ang) * 240, Math.sin(ang) * 240);
-        ctx.lineTo(Math.cos(ang) * 510, Math.sin(ang) * 510);
-        ctx.stroke();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-40, -800);
+        ctx.lineTo(40, -800);
+        ctx.closePath();
+        ctx.fill();
       }
       ctx.restore();
 
-      // غبار النجوم الذهبي الصاعد
-      particles.forEach(p => {
-        const py = (p.y - t * p.speedY + H * 10) % H;
-        const alpha = 0.25 + 0.35 * Math.sin(t * 2.5 + p.phase);
-        ctx.fillStyle = `rgba(235, 208, 148, ${alpha})`;
+      // شرارات النار والذهب المتطايرة
+      embers.forEach(e => {
+        const ex = (e.x + e.vx * t + W * 20) % W;
+        const ey = (e.y + e.vy * t + H * 20) % H;
+        const a = 0.3 + 0.5 * Math.sin(t * 6 + e.phase);
+        ctx.fillStyle = `rgba(235, 208, 148, ${a})`;
         ctx.beginPath();
-        ctx.arc(p.x, py, p.r, 0, Math.PI * 2);
+        ctx.arc(ex, ey, e.size, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // إطار سينمائي ذهبي رفيع حول المشهد
-      ctx.strokeStyle = 'rgba(229, 193, 123, 0.22)';
-      ctx.lineWidth = 2;
-      roundRect(ctx, 32, 32, W - 64, H - 64, 28);
-      ctx.stroke();
-
-      // شريط التقدم السفلي
+      // شريط التقدم العلوي السريع
       ctx.fillStyle = '#e5c17b';
-      ctx.fillRect(32, H - 34, ((W - 64) * t) / DURATION, 3);
+      ctx.fillRect(0, 0, (W * t) / DURATION, 7);
     }
 
-    // المشهد 1 (0 - 6.5 ث): الافتتاحية السينمائية - البوابة الفلكية وشعار مَدار
+    // المشهد 1 (0.0 - 4.2 ث): ضربة البداية الخاطفة - شعار مَدار ينزل بقوة
     function drawScene1(t) {
-      const alpha = t < 5.7 ? easeOutCubic(prog(t, 0, 0.7)) : 1 - easeInOutCubic(prog(t, 5.7, 6.5));
-      if (alpha <= 0) return;
+      if (t > 4.2) return;
+      const enterP = easeOutBack(prog(t, 0, 0.65));
+      const exitP = prog(t, 3.7, 4.2);
 
       ctx.save();
-      ctx.globalAlpha = alpha;
+      ctx.translate(exitP * -W, 0); // انزلاق سريع لليسار عند الخروج
 
-      // توهج خلف الشعار
-      const glow = ctx.createRadialGradient(W / 2, 420, 10, W / 2, 420, 260);
-      glow.addColorStop(0, 'rgba(229, 193, 123, 0.22)');
-      glow.addColorStop(1, 'rgba(229, 193, 123, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(W / 2, 420, 260, 0, Math.PI * 2);
-      ctx.fill();
+      const scale = 1.25 * enterP;
+      drawOfficialMadarMark(ctx, W / 2, 410, scale);
 
-      const scale = 0.85 + 0.15 * easeOutCubic(prog(t, 0, 1.4));
-      drawOfficialMadarMark(ctx, W / 2, 420, 1.2 * scale, 'dark');
+      const txtP = easeOutExpo(prog(t, 0.5, 1.1));
+      ctx.globalAlpha = txtP;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 46px "Cairo"';
+      ctx.textAlign = 'center';
+      ctx.fillText('في عالم الفانتازيا.. لا مكان للفوضى', W / 2, 680);
 
-      const lineP = easeOutCubic(prog(t, 0.9, 1.8));
-      ctx.strokeStyle = '#c69c53';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(W / 2 - 180 * lineP, 635);
-      ctx.lineTo(W / 2 + 180 * lineP, 635);
-      ctx.stroke();
-
-      const textP = easeOutCubic(prog(t, 1.2, 2.2));
-      ctx.globalAlpha = alpha * textP;
       ctx.fillStyle = '#e5c17b';
       ctx.font = '700 28px "IBM Plex Sans Arabic"';
-      ctx.textAlign = 'center';
-      ctx.fillText('كل عالم عظيم.. يبدأ بشرارة خيال', W / 2, 695);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 48px "Cairo"';
-      ctx.fillText('مساحتك العربية لصناعة العوالم والقصص', W / 2, 765);
+      ctx.fillText('اصنع ملحمتك الكاملة في مكان واحد', W / 2, 745);
 
       ctx.restore();
     }
 
-    // المشهد 2 (6.3 - 17.5 ث): موسوعة العالم الشاملة (Lore Codex) بإخراج بطاقات زجاجية عائمة
+    // المشهد 2 (4.0 - 9.2 ث): الميزة 1 - سيوف تتعارك وتصطدم مع شرر + موسوعة الأسلحة والمعارك
     function drawScene2(t) {
-      const alpha = t < 16.7 ? easeOutCubic(prog(t, 6.3, 7.0)) : 1 - easeInOutCubic(prog(t, 16.7, 17.5));
-      if (alpha <= 0) return;
+      if (t < 4.0 || t > 9.2) return;
+      const enterP = easeOutExpo(prog(t, 4.0, 4.4));
+      const exitP = prog(t, 8.7, 9.2);
 
       ctx.save();
-      ctx.globalAlpha = alpha;
+      // دخول من اليمين وخروج للأعلى
+      ctx.translate((1 - enterP) * W, exitP * -H);
 
-      ctx.fillStyle = '#e5c17b';
-      ctx.font = '700 24px "IBM Plex Sans Arabic"';
-      ctx.textAlign = 'center';
-      ctx.fillText('01 • موسوعة العالم الشاملة', W / 2, 115);
+      // حركة تصادم السيفين عند الثانية 4.55 ثم ارتداد وتعشيق
+      const clashP = easeOutBack(prog(t, 4.1, 4.7));
+      const vib = Math.sin(t * 45) * 0.03 * (1 - prog(t, 4.6, 5.5));
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 46px "Cairo"';
-      ctx.fillText('ابنِ قوانين عالمك وأساطيره بدقة', W / 2, 178);
+      const leftAngle = -0.9 + clashP * 1.45 + vib;
+      const rightAngle = 0.9 - clashP * 1.45 - vib;
 
-      // عرض تفاعلي لبطاقة موسوعة رئيسية كبيرة مع تبويبات جانبية
-      const pMain = easeOutCubic(prog(t, 6.8, 7.8));
-      ctx.save();
-      ctx.globalAlpha = alpha * pMain;
+      drawSword(ctx, W / 2 - 110 + clashP * 110, 430, leftAngle, 1.15);
+      drawSword(ctx, W / 2 + 110 - clashP * 110, 430, rightAngle, 1.15);
 
-      // شريط التبويبات العلوي للموسوعة
-      const tabs = ['القوانين والسحر', 'الأسلحة الأسطورية', 'الشخصيات', 'المخلوقات'];
-      tabs.forEach((tab, i) => {
-        const tx = 755 - i * 215;
-        const active = (t >= 6.3 + i * 2.4 && t < 6.3 + (i + 1) * 2.4) || (i === 3 && t >= 13.5);
-        ctx.fillStyle = active ? '#e5c17b' : 'rgba(255, 255, 255, 0.06)';
-        roundRect(ctx, tx, 235, 195, 52, 26);
-        ctx.fill();
-
-        ctx.fillStyle = active ? '#0a1812' : '#cfe3db';
-        ctx.font = '700 19px "IBM Plex Sans Arabic"';
-        ctx.textAlign = 'center';
-        ctx.fillText(tab, tx + 97, 267);
-      });
-
-      // البطاقة الزجاجية الرئيسية
-      ctx.fillStyle = 'rgba(13, 35, 26, 0.92)';
-      ctx.strokeStyle = '#c69c53';
-      ctx.lineWidth = 2.5;
-      roundRect(ctx, 110, 320, 860, 620, 28);
-      ctx.fill();
-      ctx.stroke();
-
-      // محتوى متغير ديناميكياً داخل الموسوعة حسب الوقت
-      const phase = t < 11.4 ? 0 : 1;
-      if (phase === 0) {
-        // عرض سلاح أسطوري وقوانينه
-        ctx.fillStyle = 'rgba(229, 193, 123, 0.14)';
-        roundRect(ctx, 150, 365, 280, 530, 20);
-        ctx.fill();
-
-        // أيقونة هندسية لسيف فلكي ذهبي
-        ctx.strokeStyle = '#ebd094';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(290, 440); ctx.lineTo(290, 740);
-        ctx.moveTo(230, 670); ctx.lineTo(350, 670);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(290, 560, 65, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = '#e5c17b';
-        ctx.font = '700 20px "IBM Plex Sans Arabic"';
-        ctx.textAlign = 'center';
-        ctx.fillText('سجل الآثار المقدسة', 290, 835);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 38px "Cairo"';
-        ctx.textAlign = 'right';
-        ctx.fillText('نصل الفجر الأبدي', 920, 425);
-
-        ctx.fillStyle = '#9db5ab';
-        ctx.font = '500 23px "IBM Plex Sans Arabic"';
-        ctx.fillText('صُنع من معدن النجوم في العصر الأول، ويستمد', 920, 495);
-        ctx.fillText('طاقته من تعاقب الفصول وقوانين النور القديمة.', 920, 538);
-
-        // خصائص مرتبطة
-        const specs = [
-          { k: 'المالك الحالي', v: 'الأمير آرثر — حارس الشمال' },
-          { k: 'القيود السحرية', v: 'لا يُستل إلا عند اكتمال القمر' },
-          { k: 'الظهور في الرواية', v: 'الفصل الأول • الفصل السابع' }
-        ];
-        specs.forEach((s, idx) => {
-          const sy = 595 + idx * 95;
-          ctx.fillStyle = '#091913';
-          roundRect(ctx, 465, sy, 460, 76, 14);
+      // انفجار شرر ذهبي عند نقطة التصادم
+      const sparkP = prog(t, 4.5, 5.6);
+      if (sparkP > 0 && sparkP < 1) {
+        for (let i = 0; i < 24; i++) {
+          const ang = (i * Math.PI * 2) / 24;
+          const dist = sparkP * (140 + (i % 4) * 60);
+          const sx = W / 2 + Math.cos(ang) * dist;
+          const sy = 370 + Math.sin(ang) * dist;
+          ctx.fillStyle = `rgba(255, 235, 160, ${1 - sparkP})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5 * (1 - sparkP), 0, Math.PI * 2);
           ctx.fill();
-
-          ctx.fillStyle = '#e5c17b';
-          ctx.font = '700 18px "IBM Plex Sans Arabic"';
-          ctx.fillText(s.k, 900, sy + 30);
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '600 20px "IBM Plex Sans Arabic"';
-          ctx.fillText(s.v, 900, sy + 60);
-        });
-      } else {
-        // عرض ملف شخصية متكامل مع شبكة العلاقات
-        ctx.fillStyle = 'rgba(229, 193, 123, 0.14)';
-        roundRect(ctx, 150, 365, 280, 530, 20);
-        ctx.fill();
-
-        // رمز هندسي لدرع الشخصية
-        ctx.strokeStyle = '#ebd094';
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.arc(290, 550, 85, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(290, 550, 50, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = '#e5c17b';
-        ctx.font = '700 20px "IBM Plex Sans Arabic"';
-        ctx.textAlign = 'center';
-        ctx.fillText('بطاقة هوية شخصية', 290, 835);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 38px "Cairo"';
-        ctx.textAlign = 'right';
-        ctx.fillText('ليلى — سيدة المراصد', 920, 425);
-
-        ctx.fillStyle = '#9db5ab';
-        ctx.font = '500 23px "IBM Plex Sans Arabic"';
-        ctx.fillText('أعظم عالمة فلك في المملكة الجنوبية، تحتفظ', 920, 495);
-        ctx.fillText('بأسرار الخرائط المفقودة وتقود مجلس الحكماء.', 920, 538);
-
-        const traits = [
-          { k: 'الانتماء', v: 'مجلس الحكماء • القلعة البيضاء' },
-          { k: 'الدافع الرئيسي', v: 'فك شفرة المخطوطة السماوية' },
-          { k: 'الحالة', v: 'نشطة — مرتبطة بـ 14 حدثاً' }
-        ];
-        traits.forEach((s, idx) => {
-          const sy = 595 + idx * 95;
-          ctx.fillStyle = '#091913';
-          roundRect(ctx, 465, sy, 460, 76, 14);
-          ctx.fill();
-
-          ctx.fillStyle = '#e5c17b';
-          ctx.font = '700 18px "IBM Plex Sans Arabic"';
-          ctx.fillText(s.k, 900, sy + 30);
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '600 20px "IBM Plex Sans Arabic"';
-          ctx.fillText(s.v, 900, sy + 60);
-        });
+        }
       }
 
-      ctx.restore();
+      // وميض ضوئي لحظة التصادم
+      if (t >= 4.5 && t <= 4.75) {
+        ctx.fillStyle = `rgba(255, 245, 200, ${0.45 * (1 - (t - 4.5) / 0.25)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      const bannerP = easeOutExpo(prog(t, 4.6, 5.1));
+      drawFeatureBanner(ctx, 'بناء المعارك والأسلحة الأسطورية', 'وثق قوانين القتال، السيوف المقدسة، وتاريخ الحروب بدقة', bannerP, 'up');
+
       ctx.restore();
     }
 
-    // المشهد 3 (17.3 - 28.5 ث): استوديو الكتابة الذكي + شاشة القراءة ثلاثية الأوضاع (ورقي / ليلي / نهاري)
+    // المشهد 3 (9.0 - 14.2 ث): الميزة 2 - تاج ملكي ينزل بقوة وشجرة سلالات متوهجة
     function drawScene3(t) {
-      const alpha = t < 27.7 ? easeOutCubic(prog(t, 17.3, 18.0)) : 1 - easeInOutCubic(prog(t, 27.7, 28.5));
-      if (alpha <= 0) return;
+      if (t < 9.0 || t > 14.2) return;
+      const enterP = easeOutExpo(prog(t, 9.0, 9.4));
+      const exitP = prog(t, 13.7, 14.2);
 
       ctx.save();
-      ctx.globalAlpha = alpha;
+      // دخول من الأسفل وخروج لليمين
+      ctx.translate(exitP * W, (1 - enterP) * H);
 
-      ctx.fillStyle = '#e5c17b';
-      ctx.font = '700 24px "IBM Plex Sans Arabic"';
-      ctx.textAlign = 'center';
-      ctx.fillText('02 • محرر الكتابة وتجربة القراءة', W / 2, 115);
+      const dropP = easeOutBack(prog(t, 9.1, 9.7));
+      const cy = 260 + (dropP - 1) * 180;
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 46px "Cairo"';
-      ctx.fillText('ربط تلقائي للشخصيات وأوضاع قراءة مريحة', W / 2, 178);
-
-      // تحديد وضع القراءة المتحول تلقائياً أثناء المشهد
-      let mode = 'dark';
-      if (t >= 21.0 && t < 24.5) mode = 'sepia';
-      if (t >= 24.5) mode = 'light';
-
-      const themes = {
-        dark: { bg: '#0c2119', text: '#f0f6f3', sub: '#9cb3aa', bar: '#133327', badge: 'الوضع الليلي' },
-        sepia: { bg: '#f5ecd7', text: '#2b2115', sub: '#6b5840', bar: '#e8dcc0', badge: 'الوضع الورقي' },
-        light: { bg: '#ffffff', text: '#103728', sub: '#4d6b5f', bar: '#eef4f1', badge: 'الوضع النهاري' }
-      };
-      const cur = themes[mode];
-
-      // إطار جهاز القراءة العريض (Tablet Reader View)
-      ctx.fillStyle = cur.bg;
-      ctx.strokeStyle = '#c69c53';
-      ctx.lineWidth = 3.5;
-      roundRect(ctx, 110, 230, 860, 710, 30);
-      ctx.fill();
-      ctx.stroke();
-
-      // شريط علوي داخل الجهاز
-      ctx.fillStyle = cur.bar;
-      roundRect(ctx, 110, 230, 860, 74, 30);
+      // رسم التاج الملكي الذهبي
+      ctx.save();
+      ctx.translate(W / 2, cy);
+      ctx.shadowColor = '#ebd094';
+      ctx.shadowBlur = 30;
+      ctx.fillStyle = '#ebd094';
+      ctx.beginPath();
+      ctx.moveTo(-110, 45);
+      ctx.lineTo(-130, -45);
+      ctx.lineTo(-55, 5);
+      ctx.lineTo(0, -70);
+      ctx.lineTo(55, 5);
+      ctx.lineTo(130, -45);
+      ctx.lineTo(110, 45);
+      ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#c69c53';
-      roundRect(ctx, 145, 247, 170, 40, 20);
-      ctx.fill();
-      ctx.fillStyle = '#0a1812';
-      ctx.font = '700 18px "IBM Plex Sans Arabic"';
-      ctx.textAlign = 'center';
-      ctx.fillText(cur.badge, 230, 273);
-
-      ctx.fillStyle = cur.text;
-      ctx.font = '800 24px "Cairo"';
-      ctx.textAlign = 'right';
-      ctx.fillText('الفصل التاسع: أسرار المخطوطة السماوية', 930, 275);
-
-      // نص الرواية بتصميم مطبعي أنيق
-      ctx.fillStyle = cur.text;
-      ctx.font = '500 27px "IBM Plex Sans Arabic"';
-      ctx.fillText('وقفت ليلى أمام المرصد القديم تتأمل النجوم،', 920, 385);
-      ctx.fillText('بينما كان نصل الفجر الأبدي يلمع في غمد الأمير.', 920, 450);
-
-      // تظليل ذكي للكلمة المرتبطة بالموسوعة
-      ctx.fillStyle = 'rgba(198, 156, 83, 0.28)';
-      roundRect(ctx, 785, 352, 85, 46, 10);
-      ctx.fill();
-
-      // بطاقة تعريفية عائمة تخرج من الكلمة
       ctx.fillStyle = '#103728';
-      ctx.strokeStyle = '#e5c17b';
-      ctx.lineWidth = 2.5;
-      roundRect(ctx, 160, 520, 760, 190, 20);
+      roundRect(ctx, -110, 52, 220, 22, 8);
       ctx.fill();
+      ctx.restore();
+
+      // تفرع شجرة السلالات المتوهجة أسفل التاج
+      const treeP = easeOutExpo(prog(t, 9.6, 10.6));
+      ctx.strokeStyle = '#e5c17b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 345);
+      ctx.lineTo(W / 2, 345 + 110 * treeP);
+      if (treeP > 0.4) {
+        const branchP = (treeP - 0.4) / 0.6;
+        ctx.moveTo(W / 2 - 240 * branchP, 455);
+        ctx.lineTo(W / 2 + 240 * branchP, 455);
+        ctx.moveTo(W / 2 - 240, 455);
+        ctx.lineTo(W / 2 - 240, 455 + 95 * branchP);
+        ctx.moveTo(W / 2 + 240, 455);
+        ctx.lineTo(W / 2 + 240, 455 + 95 * branchP);
+        ctx.moveTo(W / 2, 455);
+        ctx.lineTo(W / 2, 455 + 95 * branchP);
+      }
       ctx.stroke();
 
-      ctx.fillStyle = '#e5c17b';
-      ctx.font = '700 20px "IBM Plex Sans Arabic"';
-      ctx.fillText('بطاقة مرجعية فورية للقارئ:', 885, 565);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 26px "Cairo"';
-      ctx.fillText('ليلى — سيدة المراصد وحارسة الخرائط', 885, 615);
-
-      ctx.fillStyle = '#cfe3db';
-      ctx.font = '500 20px "IBM Plex Sans Arabic"';
-      ctx.fillText('تظهر تفاصيل كل شخصية أو سلاح بمجرد لمس اسمه داخل الفصل', 885, 665);
-
-      // أزرار تبديل المظاهر أسفل القارئ
-      const pills = [
-        { id: 'dark', label: 'الليلي' },
-        { id: 'sepia', label: 'الورقي' },
-        { id: 'light', label: 'النهاري' }
-      ];
-      pills.forEach((p, idx) => {
-        const px = 670 - idx * 210;
-        const isSel = p.id === mode;
-        ctx.fillStyle = isSel ? '#c69c53' : 'rgba(198, 156, 83, 0.16)';
-        roundRect(ctx, px, 785, 180, 56, 28);
-        ctx.fill();
-
-        ctx.fillStyle = isSel ? '#0a1812' : cur.text;
-        ctx.font = '700 21px "IBM Plex Sans Arabic"';
-        ctx.textAlign = 'center';
-        ctx.fillText(p.label, px + 90, 820);
-      });
-
-      ctx.restore();
-    }
-
-    // المشهد 4 (28.3 - 36.2 ث): ومضة خاطفة (ثانيتين) للخرائط والسلالات + مجتمع القراء
-    function drawScene4(t) {
-      const alpha = t < 35.4 ? easeOutCubic(prog(t, 28.3, 28.9)) : 1 - easeInOutCubic(prog(t, 35.4, 36.2));
-      if (alpha <= 0) return;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      // أول ثانيتين فقط (28.3 - 30.4 ث): مرور سريع كالبرق على الخريطة والسلالات
-      if (t < 30.4) {
-        ctx.fillStyle = '#e5c17b';
-        ctx.font = '800 32px "Cairo"';
-        ctx.textAlign = 'center';
-        ctx.fillText('مع خرائط تفاعلية وشجرة سلالات مترابطة', W / 2, 220);
-
-        // أيقونة الخريطة + أيقونة السلالة بأسلوب هندسي أنيق وسريع
-        ctx.strokeStyle = '#e5c17b';
-        ctx.lineWidth = 3;
-        roundRect(ctx, 140, 310, 370, 420, 24);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(19, 61, 45, 0.7)';
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 32px "Cairo"';
-        ctx.fillText('خرائط الممالك', 325, 420);
-        ctx.fillStyle = '#a8bdb4';
-        ctx.font = '600 22px "IBM Plex Sans Arabic"';
-        ctx.fillText('استكشاف فوري للمدن والمعارك', 325, 480);
-
-        roundRect(ctx, 570, 310, 370, 420, 24);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(19, 61, 45, 0.7)';
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 32px "Cairo"';
-        ctx.fillText('شجرة السلالات', 755, 420);
-        ctx.fillStyle = '#a8bdb4';
-        ctx.font = '600 22px "IBM Plex Sans Arabic"';
-        ctx.fillText('توثيق الأنساب والعصور', 755, 480);
-      } else {
-        // باقي المشهد (30.4 - 36.2 ث): مجتمع القراء والتفاعل الحي
-        const p = easeOutCubic(prog(t, 30.4, 31.1));
-        ctx.globalAlpha = alpha * p;
-
-        ctx.fillStyle = '#e5c17b';
-        ctx.font = '700 24px "IBM Plex Sans Arabic"';
-        ctx.textAlign = 'center';
-        ctx.fillText('03 • مجتمع القراء والكتّاب', W / 2, 115);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 46px "Cairo"';
-        ctx.fillText('انشر روايتك وابنِ جمهورك الخاص', W / 2, 178);
-
-        // بطاقات تفاعل حية متتالية
-        const feed = [
-          { user: 'سلمان الدوسري', tag: 'تقييم 5/5', msg: 'بناء العالم في هذه الرواية متقن، كل شخصية لها تاريخ واضح!' },
-          { user: 'ريم القحطاني', tag: 'متابع جديد', msg: 'انضمت لمتابعة عالم: أراضي الشمال وتفعيل تنبيهات الفصول.' },
-          { user: 'خالد المطيري', tag: 'نقاش فصل', msg: 'الربط بين نصل الفجر والمرصد القديم في الفصل التاسع رهيب!' }
+      // بطاقات الملوك والورثة
+      if (treeP > 0.6) {
+        const nodes = [
+          { x: W / 2 - 240, label: 'البيت الشمالي' },
+          { x: W / 2, label: 'الوريث الشرعي' },
+          { x: W / 2 + 240, label: 'تحالف الجنوب' }
         ];
-
-        feed.forEach((f, i) => {
-          const fp = easeOutCubic(prog(t, 30.7 + i * 0.5, 31.4 + i * 0.5));
-          const fy = 260 + i * 215 + (1 - fp) * 25;
-
-          ctx.save();
-          ctx.globalAlpha = alpha * fp;
-          ctx.fillStyle = 'rgba(13, 35, 26, 0.94)';
-          ctx.strokeStyle = i === 0 ? '#e5c17b' : 'rgba(198, 156, 83, 0.4)';
+        nodes.forEach(n => {
+          ctx.fillStyle = '#0f2d21';
+          ctx.strokeStyle = '#ebd094';
           ctx.lineWidth = 2.5;
-          roundRect(ctx, 110, fy, 860, 175, 22);
+          roundRect(ctx, n.x - 105, 550, 210, 62, 14);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = '#e5c17b';
-          ctx.font = '700 23px "IBM Plex Sans Arabic"';
-          ctx.textAlign = 'right';
-          ctx.fillText(f.user, 930, fy + 55);
-
-          ctx.fillStyle = 'rgba(229, 193, 123, 0.16)';
-          roundRect(ctx, 150, fy + 30, 165, 38, 10);
-          ctx.fill();
-          ctx.fillStyle = '#ebd094';
-          ctx.font = '700 17px "IBM Plex Sans Arabic"';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 22px "IBM Plex Sans Arabic"';
           ctx.textAlign = 'center';
-          ctx.fillText(f.tag, 232, fy + 55);
-
-          ctx.fillStyle = '#eef5f2';
-          ctx.font = '500 22px "IBM Plex Sans Arabic"';
-          ctx.textAlign = 'right';
-          ctx.fillText(f.msg, 930, fy + 122);
-          ctx.restore();
+          ctx.fillText(n.label, n.x, 588);
         });
       }
+
+      const bannerP = easeOutExpo(prog(t, 9.5, 10.0));
+      drawFeatureBanner(ctx, 'توثيق السلالات والممالك', 'شجرة أنساب تفاعلية تربط الملوك، العائلات، والعصور', bannerP, 'left');
 
       ctx.restore();
     }
 
-    // المشهد 5 (36.0 - 45.0 ث): الخاتمة السينمائية بعرض علامة مَدار الرسمية + X (@nrth7z) + TikTok (@madar.y2)
-    function drawScene5(t) {
-      const alpha = easeOutCubic(prog(t, 36.0, 36.8));
-      if (alpha <= 0) return;
+    // المشهد 4 (14.0 - 18.8 ث): الميزة 3 - خريطة تفاعلية وبوصلة فلكية تفتح بسرعة
+    function drawScene4(t) {
+      if (t < 14.0 || t > 18.8) return;
+      const enterP = easeOutExpo(prog(t, 14.0, 14.4));
+      const exitP = prog(t, 18.3, 18.8);
 
       ctx.save();
-      ctx.globalAlpha = alpha;
+      // دخول من اليسار وخروج للأسفل
+      ctx.translate((1 - enterP) * -W, exitP * H);
+
+      const mapP = easeOutBack(prog(t, 14.2, 14.9));
+
+      // إطار الخريطة الملحمية
+      ctx.save();
+      ctx.translate(W / 2, 430);
+      ctx.scale(mapP, mapP);
+
+      ctx.fillStyle = '#0d291e';
+      ctx.strokeStyle = '#e5c17b';
+      ctx.lineWidth = 4;
+      roundRect(ctx, -360, -210, 720, 420, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      // قارات مرسومة بإحداثيات
+      ctx.fillStyle = '#1b543e';
+      ctx.beginPath();
+      ctx.moveTo(-260, -90);
+      ctx.bezierCurveTo(-150, -170, 40, -140, 120, -50);
+      ctx.bezierCurveTo(180, 30, 80, 150, -90, 140);
+      ctx.bezierCurveTo(-240, 130, -310, 10, -260, -90);
+      ctx.fill();
+
+      // نقاط مدن متوهجة
+      const pins = [
+        { x: -130, y: -40, name: 'العاصمة' },
+        { x: 40, y: 30, name: 'حصن الشرق' },
+        { x: -40, y: 95, name: 'مرفأ الضباب' }
+      ];
+      pins.forEach((p, i) => {
+        const pulse = (Math.sin(t * 9 + i) + 1) * 0.5;
+        ctx.fillStyle = `rgba(235, 208, 148, ${0.45 - pulse * 0.3})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 24 + pulse * 12, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ebd094';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 20px "IBM Plex Sans Arabic"';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.name, p.x, p.y - 22);
+      });
+
+      ctx.restore();
+
+      const bannerP = easeOutExpo(prog(t, 14.4, 14.9));
+      drawFeatureBanner(ctx, 'خرائط تفاعلية حية', 'ارفع خريطتك وحدد المدن والمعارك ليستكشفها القراء', bannerP, 'right');
+
+      ctx.restore();
+    }
+
+    // المشهد 5 (18.6 - 24.5 ث): الميزة 4 و 5 - استوديو الكتابة الذكي + مجتمع القراء
+    function drawScene5(t) {
+      if (t < 18.6 || t > 24.5) return;
+      const enterP = easeOutExpo(prog(t, 18.6, 19.0));
+      const exitP = prog(t, 24.0, 24.5);
+
+      ctx.save();
+      ctx.translate(0, (1 - enterP) * -H + exitP * -H);
+
+      // البطاقة العلوية: استوديو الكتابة وأوضاع القراءة
+      ctx.fillStyle = '#0f2b20';
+      ctx.strokeStyle = '#ebd094';
+      ctx.lineWidth = 3;
+      roundRect(ctx, 110, 130, 860, 250, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ebd094';
+      ctx.font = '900 34px "Cairo"';
+      ctx.textAlign = 'right';
+      ctx.fillText('استوديو التأليف وأوضاع القراءة الثلاثة', 930, 195);
+
+      ctx.fillStyle = '#e2ede8';
+      ctx.font = '600 23px "IBM Plex Sans Arabic"';
+      ctx.fillText('ربط تلقائي للشخصيات داخل النص مع وضع ليلي، نهاري، وورقي', 930, 250);
+
+      // شارات الأوضاع الثلاثة
+      const modes = ['الوضع الليلي', 'الوضع الورقي', 'الوضع النهاري'];
+      modes.forEach((m, i) => {
+        const mx = 720 - i * 240;
+        ctx.fillStyle = i === 1 ? '#ebd094' : 'rgba(235, 208, 148, 0.16)';
+        roundRect(ctx, mx, 295, 210, 52, 14);
+        ctx.fill();
+        ctx.fillStyle = i === 1 ? '#0a1812' : '#ffffff';
+        ctx.font = '700 20px "IBM Plex Sans Arabic"';
+        ctx.textAlign = 'center';
+        ctx.fillText(m, mx + 105, 328);
+      });
+
+      // البطاقة السفلية: تفاعل القراء والتقييمات
+      const p2 = easeOutBack(prog(t, 19.6, 20.3));
+      ctx.save();
+      ctx.globalAlpha = p2;
+      ctx.fillStyle = '#133829';
+      ctx.strokeStyle = '#c69c53';
+      ctx.lineWidth = 3;
+      roundRect(ctx, 110, 425, 860, 250, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ebd094';
+      ctx.font = '900 34px "Cairo"';
+      ctx.textAlign = 'right';
+      ctx.fillText('مجتمع القراء والتفاعل المباشر', 930, 490);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 23px "IBM Plex Sans Arabic"';
+      ctx.fillText('انشر فصولك، اجمع المتابعين، وتفاعل مع تعليقات القراء لحظة بلحظة', 930, 545);
+
+      ctx.fillStyle = '#ebd094';
+      ctx.font = '800 26px "Cairo"';
+      ctx.fillText('تقييمات 5 نجوم  •  متابعون لعالمك  •  نقاشات حية', 930, 615);
+      ctx.restore();
+
+      const bannerP = easeOutExpo(prog(t, 19.0, 19.5));
+      drawFeatureBanner(ctx, 'كل أدوات الكاتب والقارئ في منصة واحدة', 'من الفكرة الأولى إلى الجمهور المتفاعل', bannerP, 'up');
+
+      ctx.restore();
+    }
+
+    // المشهد 6 (24.3 - 30.0 ث): الخاتمة الملحمية بعرض شعار مَدار الرسمي + X (@nrth7z) + TikTok (@madar.y2)
+    function drawScene6(t) {
+      if (t < 24.3) return;
+      const enterP = easeOutBack(prog(t, 24.3, 25.0));
+
+      ctx.save();
+      ctx.globalAlpha = clamp(prog(t, 24.3, 24.7), 0, 1);
 
       const cx = W / 2;
 
       ctx.fillStyle = '#e5c17b';
       ctx.font = '700 30px "IBM Plex Sans Arabic"';
       ctx.textAlign = 'center';
-      ctx.fillText('عالمك يستحق أن يُروى بأجمل صورة', cx, 125);
+      ctx.fillText('عالمك يستحق أن يخلد', cx, 125);
 
       // علامة مَدار الرسمية المعتمدة
-      drawOfficialMadarMark(ctx, cx, 320, 1.08, 'dark');
+      drawOfficialMadarMark(ctx, cx, 320, 1.08 * enterP);
 
       ctx.fillStyle = '#cfe3db';
       ctx.font = '600 28px "IBM Plex Sans Arabic"';
       ctx.fillText('أول منصة عربية لبناء العوالم الخيالية والروايات التفاعلية', cx, 530);
 
-      // زر الدعوة للعمل
-      const ctaP = easeOutCubic(prog(t, 37.3, 38.3));
-      const pulse = 1 + Math.sin(t * 6) * 0.02 * ctaP;
-
+      // زر CTA نابض
+      const pulse = 1 + Math.sin(t * 8) * 0.025;
       ctx.save();
       ctx.translate(cx, 630);
-      ctx.scale(ctaP * pulse, ctaP * pulse);
+      ctx.scale(pulse, pulse);
 
-      ctx.shadowColor = 'rgba(229, 193, 123, 0.45)';
-      ctx.shadowBlur = 32;
+      ctx.shadowColor = 'rgba(229, 193, 123, 0.5)';
+      ctx.shadowBlur = 35;
 
       const btnGrad = ctx.createLinearGradient(-250, -40, 250, 40);
       btnGrad.addColorStop(0, '#c69c53');
@@ -692,20 +663,16 @@
 
       ctx.fillStyle = '#0a1812';
       ctx.font = '900 33px "Cairo"';
-      ctx.fillText('اصنع عالمك الآن!', 0, 11);
+      ctx.fillText('ابدأ ملحمتك الآن!', 0, 11);
       ctx.restore();
 
       // حساب تويتر X وتحته تيك توك TikTok
-      const socialP = easeOutCubic(prog(t, 38.3, 39.5));
-      ctx.save();
-      ctx.globalAlpha = alpha * socialP;
-
       const pillW = 340;
       const pillH = 56;
       const xPillY = 735;
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
-      ctx.strokeStyle = 'rgba(229, 193, 123, 0.45)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = 'rgba(229, 193, 123, 0.5)';
       ctx.lineWidth = 2;
       roundRect(ctx, cx - pillW / 2, xPillY, pillW, pillH, 28);
       ctx.fill();
@@ -719,8 +686,8 @@
       ctx.fillText('@nrth7z', cx - 80, xPillY + 37);
 
       const ttPillY = 808;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
-      ctx.strokeStyle = 'rgba(229, 193, 123, 0.45)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = 'rgba(229, 193, 123, 0.5)';
       ctx.lineWidth = 2;
       roundRect(ctx, cx - pillW / 2, ttPillY, pillW, pillH, 28);
       ctx.fill();
@@ -734,16 +701,22 @@
       ctx.fillText('@madar.y2', cx - 80, ttPillY + 37);
 
       ctx.restore();
-      ctx.restore();
     }
 
     function renderFrame(t) {
-      drawCinemaBackdrop(t);
+      ctx.save();
+      // اهتزاز الشاشة عند اصطدام السيوف (4.55) وعند نزول التاج (9.45) وعند الختام (24.4)
+      applyCameraShake(t, [4.55, 9.45, 24.4]);
+
+      drawEpicBackground(t);
       drawScene1(t);
       drawScene2(t);
       drawScene3(t);
       drawScene4(t);
       drawScene5(t);
+      drawScene6(t);
+
+      ctx.restore();
     }
 
     function loop(now) {
@@ -765,7 +738,7 @@
       isRecording = true;
       recBtn.disabled = true;
       recBtn.style.opacity = '0.6';
-      statusText.textContent = 'جاري تصدير الإعلان السينمائي الجديد (45 ثانية)...';
+      statusText.textContent = 'جاري تصدير الإعلان الملحمي السريع (30 ثانية)...';
 
       const stream = canvas.captureStream(60);
       const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
@@ -784,13 +757,13 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = mimeType.includes('mp4') ? 'Madar-Cinema-Launch-45s.mp4' : 'Madar-Cinema-Launch-45s.webm';
+        a.download = mimeType.includes('mp4') ? 'Madar-Epic-Action-30s.mp4' : 'Madar-Epic-Action-30s.webm';
         a.click();
 
         isRecording = false;
         recBtn.disabled = false;
         recBtn.style.opacity = '1';
-        statusText.textContent = 'تم تصدير الإعلان الجديد! أضف التعليق الصوتي في VN وانشره.';
+        statusText.textContent = 'تم تصدير الإعلان الملحمي! أضف الصوت في VN وانشره.';
         startTime = performance.now();
         requestAnimationFrame(loop);
       };
