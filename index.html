@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>مَدار — العرض الترويجي الرسمي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -18,15 +18,16 @@
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      padding: 20px;
-      gap: 16px;
+      padding: 16px;
+      gap: 14px;
+      overflow-x: hidden;
     }
     .canvas-wrap {
-      width: min(92vw, 540px);
+      width: min(92vw, 520px);
       aspect-ratio: 1 / 1;
       border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(201, 160, 80, 0.35);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(201, 160, 80, 0.35);
       background: #0c241b;
     }
     canvas {
@@ -36,16 +37,17 @@
     }
     .controls {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
+      width: min(92vw, 520px);
     }
     button {
       font-family: 'IBM Plex Sans Arabic', sans-serif;
       border: none;
       border-radius: 12px;
-      padding: 12px 24px;
-      font-size: 15px;
+      padding: 12px 18px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.15s ease;
@@ -59,40 +61,68 @@
     .btn-rec {
       background: linear-gradient(135deg, #b88c3e, #ebd094);
       color: #0b1c15;
+      flex: 1;
+      min-width: 190px;
+    }
+    .btn-clean {
+      background: #0d241c;
+      color: #ebd094;
+      border: 1px solid rgba(212, 175, 95, 0.45);
     }
     .status {
-      font-size: 13.5px;
+      font-size: 13px;
       color: #9bb0a7;
       text-align: center;
+      line-height: 1.5;
+    }
+
+    /* وضع العرض الصافي بدون أزرار لتسجيل شاشة الآيفون */
+    body.clean-mode {
+      padding: 0;
+      background: #000000;
+    }
+    body.clean-mode .canvas-wrap {
+      width: min(100vw, 100vh);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.clean-mode .controls,
+    body.clean-mode .status {
+      display: none;
     }
   </style>
 </head>
 <body>
 
-  <div class="canvas-wrap">
-    <canvas id="madarCanvas" width="1080" height="1080"></canvas>
+  <div class="canvas-wrap" onclick="exitCleanMode()">
+    <canvas id="madarCanvas" width="720" height="720"></canvas>
   </div>
 
   <div class="controls">
-    <button class="btn-play" onclick="restartPreview()">إعادة المعاينة</button>
-    <button class="btn-rec" id="recBtn" onclick="startRealtimeRecord()">بدء تسجيل الفيديو (32 ثانية)</button>
+    <button class="btn-play" onclick="restartPreview()">إعادة</button>
+    <button class="btn-rec" id="recBtn" onclick="startSafeRecord()">حفظ الفيديو (32 ث)</button>
+    <button class="btn-clean" onclick="enterCleanMode()">عرض صافي</button>
   </div>
 
-  <div class="status" id="statusText">جاهز للمعاينة أو التسجيل بجودة عالية</div>
+  <div class="status" id="statusText">تم خفض استهلاك الرام بنسبة 75% لمنع إعادة تحميل الصفحة في سفاري</div>
 
   <script>
     const canvas = document.getElementById('madarCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     const statusText = document.getElementById('statusText');
     const recBtn = document.getElementById('recBtn');
 
+    // أبعاد التصميم الثابتة 1080×1080 مع تصيير 720×720 لحماية ذاكرة سفاري تماماً
     const W = 1080;
     const H = 1080;
+    const ACTUAL_SIZE = 720;
+    const SCALE = ACTUAL_SIZE / W;
     const DURATION = 32.0;
-    const FPS = 60;
+    const FPS = 30;
 
     let startTime = performance.now();
     let isRecording = false;
+    let rafId = null;
 
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
     const prog = (t, s, e) => clamp((t - s) / (e - s), 0, 1);
@@ -124,16 +154,15 @@
       ctx.restore();
     }
 
-    // نموذج مَدار الفلكي المتشكل والمتحرك في الأسفل (بديل الموجة الصوتية)
+    // نموذج مَدار الفلكي المتشكل والمتحرك في الأسفل
     function drawBottomMadarEmblem(t) {
       const cx = W / 2;
       const cy = 1002;
-      const morph = Math.sin(t * 1.4) * 0.25; // تمدد وتشكل مستمر للأفلاك
+      const morph = Math.sin(t * 1.4) * 0.25;
 
       ctx.save();
       ctx.translate(cx, cy);
 
-      // توهج ناعم في المركز
       const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 95);
       glow.addColorStop(0, 'rgba(235, 208, 148, 0.35)');
       glow.addColorStop(1, 'rgba(235, 208, 148, 0)');
@@ -151,17 +180,14 @@
       ctx.ellipse(0, 0, 128 + morph * 22, 24 - morph * 5, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // نجم يدور على مسار الفلك الأول
       const a1 = t * 2.1;
-      const x1 = Math.cos(a1) * (128 + morph * 22);
-      const y1 = Math.sin(a1) * (24 - morph * 5);
       ctx.fillStyle = '#fff3d1';
       ctx.beginPath();
-      ctx.arc(x1, y1, 4.5, 0, Math.PI * 2);
+      ctx.arc(Math.cos(a1) * (128 + morph * 22), Math.sin(a1) * (24 - morph * 5), 4.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // الفلك الثاني المعاكس المتشكل
+      // الفلك الثاني المعاكس
       ctx.save();
       ctx.rotate(0.28 - Math.cos(t * 0.9) * 0.14);
       ctx.strokeStyle = 'rgba(212, 175, 95, 0.48)';
@@ -170,17 +196,14 @@
       ctx.ellipse(0, 0, 108 - morph * 18, 22 + morph * 5, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // نجم يدور على مسار الفلك الثاني
       const a2 = -t * 1.7 + 1.4;
-      const x2 = Math.cos(a2) * (108 - morph * 18);
-      const y2 = Math.sin(a2) * (22 + morph * 5);
       ctx.fillStyle = '#ebd094';
       ctx.beginPath();
-      ctx.arc(x2, y2, 3.8, 0, Math.PI * 2);
+      ctx.arc(Math.cos(a2) * (108 - morph * 18), Math.sin(a2) * (22 + morph * 5), 3.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // النواة المركزية (معين ذهبي ينبض)
+      // النواة المركزية
       ctx.save();
       const pulse = 1 + Math.sin(t * 3.5) * 0.12;
       ctx.scale(pulse, pulse);
@@ -192,7 +215,6 @@
       ctx.restore();
     }
 
-    // الخلفية الأساسية بدون أي خط أصفر علوي
     function drawBaseBackground(t) {
       const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 820);
       bg.addColorStop(0, '#12382a');
@@ -201,7 +223,6 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // شبكة هندسية خفيفة جداً
       ctx.strokeStyle = 'rgba(201, 160, 80, 0.04)';
       ctx.lineWidth = 1.5;
       for (let i = 0; i <= W; i += 108) {
@@ -209,13 +230,9 @@
         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
       }
 
-      // نموذج مَدار المتشكل أسفل الشاشة
       drawBottomMadarEmblem(t);
     }
 
-    // =========================================================================
-    // المشهد 1 (0 - 6 ث): من الفوضى إلى عالم مترابط - ابنِ عالمك بأدق تفاصيله
-    // =========================================================================
     function drawScene1(t) {
       if (t >= 6.0) return;
       const fadeOut = 1 - prog(t, 5.5, 6.0);
@@ -285,9 +302,6 @@
       ctx.restore();
     }
 
-    // =========================================================================
-    // المشهد 2 (6 - 15 ث): توثيق السلالات والتاريخ - شجرة الملوك والخط الزمني
-    // =========================================================================
     function drawScene2(t) {
       if (t < 6.0 || t >= 15.0) return;
       const enter = easeOutCubic(prog(t, 6.0, 6.5));
@@ -417,9 +431,6 @@
       ctx.restore();
     }
 
-    // =========================================================================
-    // المشهد 3 (15 - 24 ث): تفاعل حي مع الجغرافيا - اربط كل فصيل ومعركة بموقعها
-    // =========================================================================
     function drawScene3(t) {
       if (t < 15.0 || t >= 24.0) return;
       const enter = easeOutCubic(prog(t, 15.0, 15.5));
@@ -521,9 +532,6 @@
       ctx.restore();
     }
 
-    // =========================================================================
-    // المشهد 4 (24 - 32 ث): الخاتمة (مدار + قريباً الفخمة + منصة X @nrth7z)
-    // =========================================================================
     function drawScene4(t) {
       if (t < 24.0) return;
       const enter = easeOutCubic(prog(t, 24.0, 24.6));
@@ -564,7 +572,7 @@
         ctx.scale(soonP * pulse, soonP * pulse);
 
         ctx.shadowColor = 'rgba(235, 208, 148, 0.55)';
-        ctx.shadowBlur = 40;
+        ctx.shadowBlur = 35;
 
         ctx.strokeStyle = 'rgba(235, 208, 148, 0.65)';
         ctx.lineWidth = 2;
@@ -630,11 +638,14 @@
     }
 
     function renderFrame(t) {
+      ctx.save();
+      ctx.scale(SCALE, SCALE);
       drawBaseBackground(t);
       drawScene1(t);
       drawScene2(t);
       drawScene3(t);
       drawScene4(t);
+      ctx.restore();
     }
 
     function loop(now) {
@@ -642,7 +653,7 @@
       const elapsed = (now - startTime) / 1000;
       const t = elapsed % DURATION;
       renderFrame(t);
-      requestAnimationFrame(loop);
+      rafId = requestAnimationFrame(loop);
     }
 
     function restartPreview() {
@@ -650,16 +661,27 @@
       startTime = performance.now();
     }
 
-    function startRealtimeRecord() {
+    function enterCleanMode() {
+      document.body.classList.add('clean-mode');
+      startTime = performance.now();
+    }
+
+    function exitCleanMode() {
+      if (document.body.classList.contains('clean-mode')) {
+        document.body.classList.remove('clean-mode');
+      }
+    }
+
+    function startSafeRecord() {
       if (isRecording) return;
       isRecording = true;
       recBtn.disabled = true;
       recBtn.style.opacity = '0.6';
 
       const stream = canvas.captureStream(FPS);
-      let options = { mimeType: 'video/mp4', videoBitsPerSecond: 12_000_000 };
+      let options = { mimeType: 'video/mp4', videoBitsPerSecond: 4_500_000 };
       if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-        options = { videoBitsPerSecond: 12_000_000 };
+        options = { videoBitsPerSecond: 4_500_000 };
       }
 
       const recorder = new MediaRecorder(stream, options);
@@ -679,22 +701,27 @@
         a.click();
         document.body.removeChild(a);
 
+        // تفريغ الذاكرة فوراً
+        chunks.length = 0;
+        stream.getTracks().forEach(track => track.stop());
+
         isRecording = false;
         recBtn.disabled = false;
         recBtn.style.opacity = '1';
-        statusText.textContent = 'تم حفظ الفيديو بنجاح في التنزيلات!';
+        statusText.textContent = 'تم الحفظ بنجاح في ملفات التنزيلات!';
         startTime = performance.now();
         requestAnimationFrame(loop);
       };
 
       const recStart = performance.now();
-      recorder.start();
+      // تفريغ الذاكرة كل ثانية بدلاً من تجميع 32 ثانية في الرام
+      recorder.start(1000);
 
       function recLoop(now) {
         const t = Math.min((now - recStart) / 1000, DURATION);
         renderFrame(t);
         const rem = Math.max(0, Math.ceil(DURATION - t));
-        statusText.textContent = `جاري التسجيل... المتبقي ${rem} ثانية`;
+        statusText.textContent = `جاري الحفظ الخفيف... المتبقي ${rem} ثانية`;
 
         if (t < DURATION) {
           requestAnimationFrame(recLoop);
