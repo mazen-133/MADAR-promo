@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -71,32 +70,29 @@
 <body>
 
   <div class="canvas-wrap">
-    <canvas id="madarCanvas" width="960" height="960"></canvas>
+    <canvas id="madarCanvas" width="1080" height="1080"></canvas>
   </div>
 
   <div class="controls">
     <button class="btn-play" onclick="restartPreview()">إعادة المعاينة</button>
-    <button class="btn-rec" id="recBtn" onclick="instantExport()">تصدير الفيديو فوراً (بضغطة زر)</button>
+    <button class="btn-rec" id="recBtn" onclick="startRealtimeRecord()">بدء تسجيل الفيديو (32 ثانية)</button>
   </div>
 
-  <div class="status" id="statusText">جاهز — تم إصلاح الذاكرة للتصدير السريع على الآيفون</div>
+  <div class="status" id="statusText">جاهز للمعاينة أو التسجيل بجودة عالية</div>
 
   <script>
     const canvas = document.getElementById('madarCanvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d');
     const statusText = document.getElementById('statusText');
     const recBtn = document.getElementById('recBtn');
 
-    // أبعاد التصميم المنطقية 1080×1080 مع تصيير 960×960 لحماية ذاكرة iOS
     const W = 1080;
     const H = 1080;
-    const RENDER_SIZE = 960;
-    const SCALE = RENDER_SIZE / W;
     const DURATION = 32.0;
-    const FPS = 30;
+    const FPS = 60;
 
     let startTime = performance.now();
-    let isExporting = false;
+    let isRecording = false;
 
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
     const prog = (t, s, e) => clamp((t - s) / (e - s), 0, 1);
@@ -128,6 +124,75 @@
       ctx.restore();
     }
 
+    // نموذج مَدار الفلكي المتشكل والمتحرك في الأسفل (بديل الموجة الصوتية)
+    function drawBottomMadarEmblem(t) {
+      const cx = W / 2;
+      const cy = 1002;
+      const morph = Math.sin(t * 1.4) * 0.25; // تمدد وتشكل مستمر للأفلاك
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // توهج ناعم في المركز
+      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 95);
+      glow.addColorStop(0, 'rgba(235, 208, 148, 0.35)');
+      glow.addColorStop(1, 'rgba(235, 208, 148, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // الفلك الأول المتشكل
+      ctx.save();
+      ctx.rotate(-0.28 + Math.sin(t * 0.9) * 0.14);
+      ctx.strokeStyle = 'rgba(212, 175, 95, 0.72)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 128 + morph * 22, 24 - morph * 5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // نجم يدور على مسار الفلك الأول
+      const a1 = t * 2.1;
+      const x1 = Math.cos(a1) * (128 + morph * 22);
+      const y1 = Math.sin(a1) * (24 - morph * 5);
+      ctx.fillStyle = '#fff3d1';
+      ctx.beginPath();
+      ctx.arc(x1, y1, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // الفلك الثاني المعاكس المتشكل
+      ctx.save();
+      ctx.rotate(0.28 - Math.cos(t * 0.9) * 0.14);
+      ctx.strokeStyle = 'rgba(212, 175, 95, 0.48)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 108 - morph * 18, 22 + morph * 5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // نجم يدور على مسار الفلك الثاني
+      const a2 = -t * 1.7 + 1.4;
+      const x2 = Math.cos(a2) * (108 - morph * 18);
+      const y2 = Math.sin(a2) * (22 + morph * 5);
+      ctx.fillStyle = '#ebd094';
+      ctx.beginPath();
+      ctx.arc(x2, y2, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // النواة المركزية (معين ذهبي ينبض)
+      ctx.save();
+      const pulse = 1 + Math.sin(t * 3.5) * 0.12;
+      ctx.scale(pulse, pulse);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#ebd094';
+      ctx.fillRect(-6, -6, 12, 12);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // الخلفية الأساسية بدون أي خط أصفر علوي
     function drawBaseBackground(t) {
       const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 820);
       bg.addColorStop(0, '#12382a');
@@ -136,6 +201,7 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
+      // شبكة هندسية خفيفة جداً
       ctx.strokeStyle = 'rgba(201, 160, 80, 0.04)';
       ctx.lineWidth = 1.5;
       for (let i = 0; i <= W; i += 108) {
@@ -143,23 +209,13 @@
         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
       }
 
-      const bars = 45;
-      const totalW = 540;
-      const startX = (W - totalW) / 2;
-      const baseY = 1015;
-      for (let i = 0; i < bars; i++) {
-        const distFromCenter = Math.abs(i - (bars - 1) / 2) / ((bars - 1) / 2);
-        const envelope = Math.pow(1 - distFromCenter, 1.5);
-        const wave = Math.abs(Math.sin(t * 7 + i * 0.45)) * 0.7 + 0.3;
-        const barH = Math.max(4, 34 * envelope * wave);
-        const bx = startX + i * (totalW / bars);
-
-        ctx.fillStyle = distFromCenter < 0.45 ? 'rgba(212, 175, 95, 0.75)' : 'rgba(212, 175, 95, 0.32)';
-        roundRect(ctx, bx, baseY - barH / 2, 6, barH, 3);
-        ctx.fill();
-      }
+      // نموذج مَدار المتشكل أسفل الشاشة
+      drawBottomMadarEmblem(t);
     }
 
+    // =========================================================================
+    // المشهد 1 (0 - 6 ث): من الفوضى إلى عالم مترابط - ابنِ عالمك بأدق تفاصيله
+    // =========================================================================
     function drawScene1(t) {
       if (t >= 6.0) return;
       const fadeOut = 1 - prog(t, 5.5, 6.0);
@@ -229,6 +285,9 @@
       ctx.restore();
     }
 
+    // =========================================================================
+    // المشهد 2 (6 - 15 ث): توثيق السلالات والتاريخ - شجرة الملوك والخط الزمني
+    // =========================================================================
     function drawScene2(t) {
       if (t < 6.0 || t >= 15.0) return;
       const enter = easeOutCubic(prog(t, 6.0, 6.5));
@@ -358,6 +417,9 @@
       ctx.restore();
     }
 
+    // =========================================================================
+    // المشهد 3 (15 - 24 ث): تفاعل حي مع الجغرافيا - اربط كل فصيل ومعركة بموقعها
+    // =========================================================================
     function drawScene3(t) {
       if (t < 15.0 || t >= 24.0) return;
       const enter = easeOutCubic(prog(t, 15.0, 15.5));
@@ -459,6 +521,9 @@
       ctx.restore();
     }
 
+    // =========================================================================
+    // المشهد 4 (24 - 32 ث): الخاتمة (مدار + قريباً الفخمة + منصة X @nrth7z)
+    // =========================================================================
     function drawScene4(t) {
       if (t < 24.0) return;
       const enter = easeOutCubic(prog(t, 24.0, 24.6));
@@ -499,7 +564,7 @@
         ctx.scale(soonP * pulse, soonP * pulse);
 
         ctx.shadowColor = 'rgba(235, 208, 148, 0.55)';
-        ctx.shadowBlur = 35;
+        ctx.shadowBlur = 40;
 
         ctx.strokeStyle = 'rgba(235, 208, 148, 0.65)';
         ctx.lineWidth = 2;
@@ -565,18 +630,15 @@
     }
 
     function renderFrame(t) {
-      ctx.save();
-      ctx.scale(SCALE, SCALE);
       drawBaseBackground(t);
       drawScene1(t);
       drawScene2(t);
       drawScene3(t);
       drawScene4(t);
-      ctx.restore();
     }
 
     function loop(now) {
-      if (isExporting) return;
+      if (isRecording) return;
       const elapsed = (now - startTime) / 1000;
       const t = elapsed % DURATION;
       renderFrame(t);
@@ -584,114 +646,63 @@
     }
 
     function restartPreview() {
-      if (isExporting) return;
+      if (isRecording) return;
       startTime = performance.now();
     }
 
-    async function instantExport() {
-      if (isExporting) return;
-      isExporting = true;
+    function startRealtimeRecord() {
+      if (isRecording) return;
+      isRecording = true;
       recBtn.disabled = true;
       recBtn.style.opacity = '0.6';
 
-      try {
-        if (typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined') {
-          const totalFrames = Math.round(DURATION * FPS);
-          const muxer = new Mp4Muxer.Muxer({
-            target: new Mp4Muxer.ArrayBufferTarget(),
-            video: { codec: 'avc', width: RENDER_SIZE, height: RENDER_SIZE },
-            fastStart: 'in-memory'
-          });
-
-          const encoder = new VideoEncoder({
-            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-            error: e => console.error(e)
-          });
-
-          encoder.configure({
-            codec: 'avc1.42001f',
-            width: RENDER_SIZE,
-            height: RENDER_SIZE,
-            bitrate: 8_000_000,
-            framerate: FPS
-          });
-
-          for (let f = 0; f < totalFrames; f++) {
-            // تفريغ الذاكرة المؤقتة قبل إرسال إطار جديد لمنع انهيار سفاري على الآيفون
-            while (encoder.encodeQueueSize > 4) {
-              await new Promise(r => setTimeout(r, 5));
-            }
-
-            const t = f / FPS;
-            renderFrame(t);
-
-            const frame = new VideoFrame(canvas, {
-              timestamp: Math.round((f * 1_000_000) / FPS),
-              duration: Math.round(1_000_000 / FPS)
-            });
-            encoder.encode(frame, { keyFrame: f % 30 === 0 });
-            frame.close();
-
-            if (f % 15 === 0) {
-              const pct = Math.round((f / totalFrames) * 100);
-              statusText.textContent = `جاري التصدير الآمن... ${pct}%`;
-              await new Promise(r => setTimeout(r, 0));
-            }
-          }
-
-          await encoder.flush();
-          encoder.close();
-          muxer.finalize();
-
-          const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'Madar-Promo-Soon.mp4';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-
-          statusText.textContent = 'تم تصدير الفيديو بنجاح 100%!';
-          isExporting = false;
-          recBtn.disabled = false;
-          recBtn.style.opacity = '1';
-          startTime = performance.now();
-          requestAnimationFrame(loop);
-          return;
-        }
-      } catch (err) {
-        console.warn('Fallback to MediaRecorder:', err);
+      const stream = canvas.captureStream(FPS);
+      let options = { mimeType: 'video/mp4', videoBitsPerSecond: 12_000_000 };
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options = { videoBitsPerSecond: 12_000_000 };
       }
 
-      statusText.textContent = 'جاري حفظ الفيديو...';
-      const stream = canvas.captureStream(FPS);
-      const recorder = new MediaRecorder(stream, { videoBitsPerSecond: 8_000_000 });
+      const recorder = new MediaRecorder(stream, options);
       const chunks = [];
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: recorder.mimeType });
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'video/mp4' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = 'Madar-Promo-Soon.mp4';
+        document.body.appendChild(a);
         a.click();
-        isExporting = false;
+        document.body.removeChild(a);
+
+        isRecording = false;
         recBtn.disabled = false;
         recBtn.style.opacity = '1';
-        statusText.textContent = 'تم تحميل الفيديو بنجاح!';
+        statusText.textContent = 'تم حفظ الفيديو بنجاح في التنزيلات!';
         startTime = performance.now();
         requestAnimationFrame(loop);
       };
 
       const recStart = performance.now();
       recorder.start();
+
       function recLoop(now) {
         const t = Math.min((now - recStart) / 1000, DURATION);
         renderFrame(t);
-        if (t < DURATION) requestAnimationFrame(recLoop);
-        else recorder.stop();
+        const rem = Math.max(0, Math.ceil(DURATION - t));
+        statusText.textContent = `جاري التسجيل... المتبقي ${rem} ثانية`;
+
+        if (t < DURATION) {
+          requestAnimationFrame(recLoop);
+        } else {
+          recorder.stop();
+        }
       }
+
       requestAnimationFrame(recLoop);
     }
 
