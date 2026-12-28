@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مَدار — فتح التقديم والتقييمات</title>
+  <title>افتتاحية موقع الكتب — 6 ثوانٍ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,400&family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -21,44 +21,81 @@
       padding: 20px;
       gap: 14px;
     }
-    .wrap {
+    .stage {
       width: min(92vw, 540px);
-      aspect-ratio: 1 / 1;
-      border-radius: 24px;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 175, 95, 0.35);
-      background: #0b241b;
+      background: #081812;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 175, 95, 0.35);
     }
     canvas {
       width: 100%;
       height: 100%;
       display: block;
     }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
     button {
       font-family: 'IBM Plex Sans Arabic', sans-serif;
       border: none;
       border-radius: 12px;
-      padding: 12px 24px;
-      font-size: 15px;
+      padding: 11px 20px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
-      background: linear-gradient(135deg, #b88c3e, #ebd094);
-      color: #0b1c15;
     }
-    button:active { transform: scale(0.97); }
+    .btn-play {
+      background: #133528;
+      color: #e6efe9;
+      border: 1px solid #285d48;
+    }
+    .btn-rec {
+      background: linear-gradient(135deg, #b88c3e, #ebd094);
+      color: #091a13;
+    }
+    .status {
+      font-size: 13px;
+      color: #9cb2a8;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <canvas id="cardCanvas" width="1080" height="1080"></canvas>
+
+  <div class="stage">
+    <canvas id="bookIntro" width="1280" height="720"></canvas>
   </div>
-  <button onclick="downloadPNG()">تحميل الصورة (PNG)</button>
+
+  <div class="controls">
+    <button class="btn-play" onclick="restart()">إعادة (6 ث)</button>
+    <button class="btn-rec" id="recBtn" onclick="recordIntro()">تصدير الافتتاحية</button>
+  </div>
+
+  <div class="status" id="status">جاهز — افتتاحية 6 ثوانٍ لموقع كتب</div>
 
   <script>
-    const canvas = document.getElementById('cardCanvas');
-    const ctx = canvas.getContext('2d');
-    const W = 1080;
-    const H = 1080;
+    const canvas = document.getElementById('bookIntro');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const statusEl = document.getElementById('status');
+    const recBtn = document.getElementById('recBtn');
+
+    const W = 1280;
+    const H = 720;
+    const DURATION = 6.0;
+    const FPS = 30;
+
+    let startTime = performance.now();
+    let isRecording = false;
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const prog = (t, s, e) => clamp((t - s) / (e - s), 0, 1);
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
@@ -70,180 +107,250 @@
       ctx.closePath();
     }
 
-    // أيقونة X (تويتر سابقاً) بدون أي رموز جاهزة
-    function drawXIcon(ctx, cx, cy, size, color = '#ebd094') {
-      ctx.save();
-      ctx.translate(cx - size / 2, cy - size / 2);
-      const s = size / 24;
-      ctx.scale(s, s);
-      ctx.fillStyle = color;
-      const p = new Path2D('M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z');
-      ctx.fill(p);
-      ctx.restore();
-    }
+    // جزيئات غبار ذهبي خفيفة كأنها أثر حبر قديم
+    const dust = Array.from({ length: 24 }, (_, i) => ({
+      x: ((i * 197) % W),
+      y: ((i * 113) % H),
+      r: 1.2 + (i % 3) * 0.9,
+      speed: 8 + (i % 5) * 3,
+      phase: i * 0.7
+    }));
 
-    // أيقونة تيك توك هندسية مخصصة
-    function drawTikTokIcon(ctx, cx, cy, size, color = '#ebd094') {
-      ctx.save();
-      ctx.translate(cx - size / 2, cy - size / 2);
-      const s = size / 24;
-      ctx.scale(s, s);
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      ctx.beginPath();
-      ctx.moveTo(14.5, 3.5);
-      ctx.lineTo(14.5, 15.2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(10.8, 15.8, 3.7, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(14.5, 3.5);
-      ctx.quadraticCurveTo(16.2, 7.6, 20.2, 8.1);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawCard() {
-      // خلفية خضراء داكنة فاخرة
-      const bg = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 780);
-      bg.addColorStop(0, '#133b2c');
-      bg.addColorStop(0.65, '#0b241b');
-      bg.addColorStop(1, '#06150f');
-      ctx.fillStyle = bg;
+    function drawBackground(t) {
+      const grad = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 820);
+      grad.addColorStop(0, '#123326');
+      grad.addColorStop(0.6, '#091f17');
+      grad.addColorStop(1, '#05100c');
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // إطار ذهبي مزدوج ناعم
-      ctx.strokeStyle = 'rgba(212, 175, 95, 0.28)';
-      ctx.lineWidth = 2;
-      roundRect(ctx, 44, 44, W - 88, H - 88, 36);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(212, 175, 95, 0.12)';
+      // إطار مخطوط خفيف
+      ctx.strokeStyle = 'rgba(212, 175, 95, 0.16)';
       ctx.lineWidth = 1.5;
-      roundRect(ctx, 60, 60, W - 120, H - 120, 28);
+      roundRect(ctx, 36, 36, W - 72, H - 72, 18);
       ctx.stroke();
 
-      // أفلاك مَدار العلوية
+      // غبار ذهبي صاعد بهدوء
+      dust.forEach(p => {
+        const y = (p.y - t * p.speed + H) % H;
+        const alpha = 0.15 + 0.25 * Math.sin(t * 2 + p.phase);
+        ctx.fillStyle = `rgba(235, 208, 148, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // كتاب مفتوح يتشكل ويميل بانسيابية
+    function drawOpenBook(t) {
+      const openP = easeOutCubic(prog(t, 0.2, 1.8));
+      const settle = Math.sin(t * 1.6) * 4;
+      const cx = W / 2;
+      const cy = 345 + settle;
+
+      const maxSpread = 225 * openP;
+      const bookH = 250 * openP;
+      if (maxSpread < 4) return;
+
       ctx.save();
-      ctx.translate(W / 2, 170);
-      ctx.rotate(-0.2);
-      ctx.strokeStyle = 'rgba(212, 175, 95, 0.55)';
+      ctx.translate(cx, cy);
+
+      // ظل ناعم تحت الكتاب
+      const shadowGrad = ctx.createRadialGradient(0, bookH * 0.58, 20, 0, bookH * 0.58, maxSpread * 1.15);
+      shadowGrad.addColorStop(0, 'rgba(0, 0, 0, 0.65)');
+      shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = shadowGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, bookH * 0.58, maxSpread * 1.15, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // الغلاف الخارجي الذهبي الداكن
+      const coverGrad = ctx.createLinearGradient(-maxSpread, 0, maxSpread, 0);
+      coverGrad.addColorStop(0, '#5d4318');
+      coverGrad.addColorStop(0.5, '#9d742d');
+      coverGrad.addColorStop(1, '#5d4318');
+      ctx.fillStyle = coverGrad;
+      roundRect(ctx, -maxSpread - 12, -bookH / 2 - 10, maxSpread * 2 + 24, bookH + 20, 14);
+      ctx.fill();
+
+      // الصفحة اليسرى (ورق كريمي دافئ)
+      const pageGradL = ctx.createLinearGradient(-maxSpread, 0, 0, 0);
+      pageGradL.addColorStop(0, '#d8c8a6');
+      pageGradL.addColorStop(0.88, '#efe4cb');
+      pageGradL.addColorStop(1, '#b6a37d');
+      ctx.fillStyle = pageGradL;
+      ctx.beginPath();
+      ctx.moveTo(0, -bookH / 2 + 6);
+      ctx.quadraticCurveTo(-maxSpread * 0.5, -bookH / 2 - 12, -maxSpread, -bookH / 2 + 4);
+      ctx.lineTo(-maxSpread, bookH / 2 - 4);
+      ctx.quadraticCurveTo(-maxSpread * 0.5, bookH / 2 - 12, 0, bookH / 2 - 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // الصفحة اليمنى
+      const pageGradR = ctx.createLinearGradient(0, 0, maxSpread, 0);
+      pageGradR.addColorStop(0, '#b6a37d');
+      pageGradR.addColorStop(0.12, '#efe4cb');
+      pageGradR.addColorStop(1, '#d8c8a6');
+      ctx.fillStyle = pageGradR;
+      ctx.beginPath();
+      ctx.moveTo(0, -bookH / 2 + 6);
+      ctx.quadraticCurveTo(maxSpread * 0.5, -bookH / 2 - 12, maxSpread, -bookH / 2 + 4);
+      ctx.lineTo(maxSpread, bookH / 2 - 4);
+      ctx.quadraticCurveTo(maxSpread * 0.5, bookH / 2 - 12, 0, bookH / 2 - 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // سطور كتابة تتشكل على الصفحتين
+      const lineP = easeInOutCubic(prog(t, 1.1, 3.0));
+      if (lineP > 0) {
+        ctx.strokeStyle = 'rgba(28, 52, 42, 0.32)';
+        ctx.lineWidth = 2.2;
+        for (let i = 0; i < 7; i++) {
+          const y = -bookH * 0.3 + i * 26;
+          const w = (maxSpread - 52) * lineP * (i === 6 ? 0.65 : 1);
+          // يسار
+          ctx.beginPath();
+          ctx.moveTo(-30, y);
+          ctx.lineTo(-30 - w, y);
+          ctx.stroke();
+          // يمين
+          ctx.beginPath();
+          ctx.moveTo(30, y);
+          ctx.lineTo(30 + w, y);
+          ctx.stroke();
+        }
+      }
+
+      // وميض ذهبي ناعم يمر فوق الكتاب (2.4 - 3.6 ث)
+      const glintP = prog(t, 2.4, 3.6);
+      if (glintP > 0 && glintP < 1) {
+        const gx = -maxSpread + glintP * maxSpread * 2;
+        const beam = ctx.createLinearGradient(gx - 70, 0, gx + 70, 0);
+        beam.addColorStop(0, 'rgba(255, 244, 214, 0)');
+        beam.addColorStop(0.5, 'rgba(255, 244, 214, 0.42)');
+        beam.addColorStop(1, 'rgba(255, 244, 214, 0)');
+        ctx.fillStyle = beam;
+        ctx.fillRect(gx - 70, -bookH / 2, 140, bookH);
+      }
+
+      // العمود الأوسط للكتاب
+      ctx.strokeStyle = '#6f511e';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 145, 36, 0, 0, Math.PI * 2);
+      ctx.moveTo(0, -bookH / 2 - 8);
+      ctx.lineTo(0, bookH / 2 + 8);
       ctx.stroke();
+
       ctx.restore();
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#d4af5f';
-      ctx.font = '700 26px "IBM Plex Sans Arabic"';
-      ctx.fillText('مَدار • النسخة التجريبية', W / 2, 125);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 74px "Cairo"';
-      ctx.fillText('مَدار', W / 2, 196);
-
-      // البطاقة المركزية
-      ctx.fillStyle = 'rgba(12, 36, 27, 0.85)';
-      ctx.strokeStyle = 'rgba(212, 175, 95, 0.55)';
-      ctx.lineWidth = 2.5;
-      roundRect(ctx, 110, 260, W - 220, 440, 28);
-      ctx.fill();
-      ctx.stroke();
-
-      // شارة الحالة
-      const badgeGrad = ctx.createLinearGradient(0, 305, 0, 375);
-      badgeGrad.addColorStop(0, '#ebd094');
-      badgeGrad.addColorStop(1, '#b88c3e');
-      ctx.fillStyle = badgeGrad;
-      roundRect(ctx, W / 2 - 190, 305, 380, 68, 34);
-      ctx.fill();
-
-      ctx.fillStyle = '#091b14';
-      ctx.font = '900 32px "Cairo"';
-      ctx.fillText('فتح التقييمات والتقديم', W / 2, 350);
-
-      // العنوان الرئيسي
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 44px "Cairo"';
-      ctx.fillText('التقديم والملاحظات عبر الخاص', W / 2, 465);
-
-      // نص ثانوي سلس
-      ctx.fillStyle = '#b9ccc4';
-      ctx.font = '600 28px "IBM Plex Sans Arabic"';
-      ctx.fillText('شاركنا رأيك أو اطلب وصولاً مبكراً للمنصة', W / 2, 535);
-
-      // خط فاصل ذهبي
-      ctx.strokeStyle = 'rgba(212, 175, 95, 0.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(240, 595);
-      ctx.lineTo(W - 240, 595);
-      ctx.stroke();
-
-      ctx.fillStyle = '#ebd094';
-      ctx.font = '700 25px "IBM Plex Sans Arabic"';
-      ctx.fillText('أولوية للمبادرين عند الإطلاق الرسمي', W / 2, 650);
-
-      // صف الحسابات (X وتيك توك)
-      const cardW = 395;
-      const cardH = 116;
-      const yRow = 770;
-
-      // بطاقة X
-      ctx.fillStyle = 'rgba(13, 38, 29, 0.92)';
-      ctx.strokeStyle = 'rgba(212, 175, 95, 0.6)';
-      ctx.lineWidth = 2.2;
-      roundRect(ctx, 110, yRow, cardW, cardH, 22);
-      ctx.fill();
-      ctx.stroke();
-
-      drawXIcon(ctx, 168, yRow + cardH / 2, 34, '#ebd094');
-      ctx.direction = 'ltr';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 32px "IBM Plex Sans Arabic"';
-      ctx.fillText('@nrth7z', 214, yRow + 70);
-      ctx.direction = 'rtl';
-
-      // بطاقة تيك توك
-      ctx.fillStyle = 'rgba(13, 38, 29, 0.92)';
-      ctx.strokeStyle = 'rgba(212, 175, 95, 0.6)';
-      ctx.lineWidth = 2.2;
-      roundRect(ctx, W - 110 - cardW, yRow, cardW, cardH, 22);
-      ctx.fill();
-      ctx.stroke();
-
-      drawTikTokIcon(ctx, W - 110 - cardW + 58, yRow + cardH / 2, 38, '#ebd094');
-      ctx.direction = 'ltr';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 32px "IBM Plex Sans Arabic"';
-      ctx.fillText('@madar.y2', W - 110 - cardW + 104, yRow + 70);
-      ctx.direction = 'rtl';
-
-      // تذييل خفيف
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#8aa399';
-      ctx.font = '600 24px "IBM Plex Sans Arabic"';
-      ctx.fillText('أرسل «تقديم» في الخاص للبدء', W / 2, 965);
     }
 
-    function downloadPNG() {
-      const link = document.createElement('a');
-      link.download = 'madar-reviews-dm.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+    function drawTypography(t) {
+      // العنوان الرئيسي (يظهر من 2.8 إلى 4.1 ث)
+      const titleP = easeOutCubic(prog(t, 2.8, 4.1));
+      if (titleP > 0) {
+        ctx.save();
+        ctx.globalAlpha = titleP;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ebd094';
+        ctx.font = '700 44px "Amiri", serif';
+        ctx.fillText('حيث تبدأ الحكايات وتُخلّد السطور', W / 2, 565);
+        ctx.restore();
+      }
+
+      // خط ذهبي رفيع يتمدد تحت العنوان
+      const ruleP = easeInOutCubic(prog(t, 3.6, 4.8));
+      if (ruleP > 0) {
+        const halfW = 170 * ruleP;
+        ctx.strokeStyle = 'rgba(212, 175, 95, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - halfW, 598);
+        ctx.lineTo(W / 2 + halfW, 598);
+        ctx.stroke();
+      }
+
+      // سطر فرعي خفيف (4.3 - 5.3 ث)
+      const subP = easeOutCubic(prog(t, 4.3, 5.3));
+      if (subP > 0) {
+        ctx.save();
+        ctx.globalAlpha = subP;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#b9ccc4';
+        ctx.font = '600 22px "IBM Plex Sans Arabic"';
+        ctx.fillText('مكتبة رقمية للروايات والعوالم', W / 2, 642);
+        ctx.restore();
+      }
+
+      // تلاشي ناعم جداً في آخر 0.5 ثانية للربط السلس مع الموقع
+      const fadeEnd = 1 - prog(t, 5.5, 6.0);
+      if (fadeEnd < 1) {
+        ctx.fillStyle = `rgba(5, 10, 8, ${1 - fadeEnd})`;
+        ctx.fillRect(0, 0, W, H);
+      }
     }
 
-    document.fonts.ready.then(drawCard);
+    function render(t) {
+      drawBackground(t);
+      drawOpenBook(t);
+      drawTypography(t);
+    }
+
+    function loop(now) {
+      if (isRecording) return;
+      const t = ((now - startTime) / 1000) % DURATION;
+      render(t);
+      requestAnimationFrame(loop);
+    }
+
+    function restart() {
+      if (isRecording) return;
+      startTime = performance.now();
+    }
+
+    function recordIntro() {
+      if (isRecording) return;
+      isRecording = true;
+      recBtn.disabled = true;
+
+      const stream = canvas.captureStream(FPS);
+      const recorder = new MediaRecorder(stream, { videoBitsPerSecond: 6_000_000 });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'video/mp4' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'book-intro-6s.webm';
+        a.click();
+        stream.getTracks().forEach(tr => tr.stop());
+
+        isRecording = false;
+        recBtn.disabled = false;
+        statusEl.textContent = 'تم تصدير الافتتاحية بنجاح!';
+        startTime = performance.now();
+        requestAnimationFrame(loop);
+      };
+
+      const recStart = performance.now();
+      recorder.start(500);
+
+      function recLoop(now) {
+        const t = Math.min((now - recStart) / 1000, DURATION);
+        render(t);
+        statusEl.textContent = `جاري التصدير... ${Math.ceil(DURATION - t)} ث`;
+        if (t < DURATION) requestAnimationFrame(recLoop);
+        else recorder.stop();
+      }
+      requestAnimationFrame(recLoop);
+    }
+
+    document.fonts.ready.then(() => {
+      startTime = performance.now();
+      requestAnimationFrame(loop);
+    });
   </script>
 </body>
 </html>
